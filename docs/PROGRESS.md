@@ -21,7 +21,7 @@ BLOCKED (named reason). Nothing is PRODUCTION-READY.
 | | Example images per matrix cell | IMPLEMENTED | needs `run_evaluation --save-predictions` on the laptop |
 | Trust-first RAG | Policy, tiers, evidence matching, guard, structured claims, per-claim NLI, trust level, Hindi fidelity, follow-up, feedback | IMPLEMENTED | 15 + 4 tests; end-to-end with Ollama not run |
 | | 66-case evaluation set + scorer + review sheet | IMPLEMENTED | run BLOCKED until Ollama + real KB documents (HUMAN_TODO 0.5–0.6) |
-| | Verified knowledge base | BLOCKED | only 2 placeholder PDFs; needs real ICAR / SAU / extension documents |
+| | Knowledge base | PARTLY DONE | laptop has 36 real university-extension PDFs (US universities, all Tier 2) + 2 placeholders; **no Indian (Tier 1) documents**, and most diseases have only one publisher, so answers stay "partly verified" and chemicals are hidden |
 | Reliability | Look-Check (leaf + lesion) | IMPLEMENTED | tests; threshold not fitted. Cannot catch green noise (negative result) |
 | | Conformal prediction sets | IMPLEMENTED | tests; not fitted |
 | | Risk-coverage / AURC, Reliability card | IMPLEMENTED | tests; not run on real data |

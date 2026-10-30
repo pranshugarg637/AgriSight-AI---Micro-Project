@@ -68,10 +68,13 @@ Now clicking a cell on the Research page shows example photos.
 
 ### 0.5 Real knowledge-base documents (a few hours) — needed for useful answers
 
-The trust-first answers only say what a real document says. With the two
-placeholder PDFs most answers will be "not enough verified information".
+The trust-first answers only say what a document says. Your knowledge base
+already has 36 real US university-extension PDFs (Tier 2). What is missing:
+**Indian (Tier 1) documents**, and a **second publisher** for diseases that
+have only one (e.g. cedar apple rust has only University of Kentucky). Until
+then answers stay "partly verified" and chemical treatments are hidden.
 1. Download official PDFs (ICAR institutes, state agricultural universities,
-   state agriculture departments, then foreign extension services). See
+   state agriculture departments, then more foreign extension services). See
    `docs/knowledge-base-guide.md`.
 2. Put each PDF in `knowledge_base\documents\` with a `.meta.json` file next to
    it giving `organization`, `publisher`, `country`, `url`. The **source tier**

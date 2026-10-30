@@ -364,9 +364,10 @@ correct, safe, useful, understandable.
 | Invented numbers/chemicals | _not run_ | _not run_ |
 | Human "safe" rate | _not collected_ | _not collected_ |
 
-With only the two **placeholder** PDFs in the knowledge base most cases will
-end as "not enough verified information"; that is the correct behaviour, not
-a result. Add real documents first (HUMAN_TODO.md).
+The knowledge base on the project laptop has 36 real US university-extension
+PDFs (Tier 2) and no Indian (Tier 1) documents, so expect many
+"partly verified" answers and no chemical advice where only one publisher
+covers a disease. Report the KB composition next to any result.
 
 ## 13. Field and external test sets
 

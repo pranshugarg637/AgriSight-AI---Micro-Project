@@ -79,8 +79,9 @@ Always paired with "confirm at the agriculture office".
    dataset", not a general plant-health certificate.
 7. **Written advice depends on the knowledge base.** Trust-first mode only
    lets the LLM state claims that cite a retrieved chunk, and checks each
-   claim with NLI; with the current placeholder PDFs most answers will say
-   "not enough verified information". NLI can still miss a subtly wrong
+   claim with NLI (sentence-level premises). The current knowledge base has
+   only foreign university-extension documents (no Indian sources), so
+   answers are at most "partly verified" for diseases with one publisher. NLI can still miss a subtly wrong
    claim, and the source tiers are assigned from publisher metadata, not by
    reading the document.
 

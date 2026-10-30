@@ -127,7 +127,7 @@ def test_verify_structured_claims_against_their_own_sources():
     claims = [
         {"section": "what_it_is", "text": "Late blight spreads in cool wet weather.", "evidence": [1]},
         {"section": "do_now", "text": "Remove infected leaves.", "evidence": [1]},
-        {"section": "do_now", "text": "Remove infected leaves.", "evidence": [2]},  # wrong citation -> removed
+        {"section": "do_now", "text": "Water the plants every evening.", "evidence": [2]},  # no passage says this -> removed
         {"section": "only_if_confirmed", "text": "Spray mancozeb at 2.5 g per litre when late blight appears.", "evidence": [2]},
         {"section": "only_if_confirmed", "text": "Spray mancozeb at 5 g per litre.", "evidence": [2]},  # invented dose
         {"section": "watch_for", "text": "Burn the whole field.", "evidence": []},  # no citation
@@ -248,3 +248,42 @@ def test_pipeline_removes_invented_dose_from_free_text(monkeypatch):
     assert "40 ml" not in res.explanation
     assert res.trust.removed_claims[0]["reason"] == "number_not_in_source:40"
     assert res.sources[0].tier == 3  # the fake chunk's publisher "Org" is unrated
+
+
+class ShortPremiseNLI:
+    """Like real cross-encoders: only 'sees' support in a SHORT premise."""
+    name = "short"
+
+    def __init__(self):
+        self.premises = []
+
+    def entailment(self, premises, hypothesis):
+        self.premises += premises
+        h = hypothesis.lower().rstrip(".")
+        return [1.0 if len(p) < 120 and h in p.lower() else 0.0 for p in premises]
+
+
+def test_verify_checks_sentence_windows_fixes_wrong_citations_and_drops_labels():
+    long_noise = " ".join(["Figure 6 shows galls on cedar trees in spring."] * 4)
+    chunks = [
+        ch("FIGURE 7. TELIA EMERGE FROM CEDAR-APPLE RUST GALLS FOLLOWING RAINY WEATHER. " + long_noise, org="University of Kentucky Extension"),
+        ch("Plant apple cultivars that are resistant to rust. " + long_noise, org="University of Kentucky Extension"),
+    ]
+    claims = [
+        {"section": "what_it_is", "text": "Cedar apple rust", "evidence": [1]},  # label only -> dropped silently
+        {"section": "what_it_is", "text": "Telia emerge from cedar-apple rust galls following rainy weather.", "evidence": [1]},  # CAPS source
+        {"section": "do_now", "text": "Plant apple cultivars that are resistant to rust.", "evidence": [1]},  # wrong number -> corrected to [2]
+        {"section": "watch_for", "text": "Rust kills the tree within one week.", "evidence": [2]},  # nowhere -> removed
+    ]
+    d, c = diag({"Apple___Cedar_apple_rust": 0.99, "Apple___healthy": 0.01})
+    policy = decide_policy(d, c)
+    header = answer_header("full", "Apple", "Cedar apple rust", 0.99, "high", [("Apple", "Cedar apple rust")])
+    nli = ShortPremiseNLI()
+    res = verify_answer(render_answer(claims, header, mode="full"), chunks, policy,
+                        assess_evidence(chunks, [("Apple", "Cedar apple rust")]), "success", nli=nli)
+    assert [r["reason"] for r in res.removed] == ["not_supported_by_cited_source"]
+    assert res.kept_claims == 2
+    assert [c["sources"] for c in res.claims] == [[1], [2]]
+    assert all(len(p) <= len(chunks[0].text) for p in nli.premises)
+    assert res.explanation.count("Cedar apple rust") == 1  # header only, not repeated as a claim
+    assert res.level == "partly_verified"  # one foreign-extension publisher = weak evidence

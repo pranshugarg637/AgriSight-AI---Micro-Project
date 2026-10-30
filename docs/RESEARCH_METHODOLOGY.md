@@ -64,8 +64,13 @@ is dropped.
 
 **Step 4 — Verification** (`guard.py`, `verify.py`): every number and
 pesticide-like name must appear in the chunks the claim cites; each claim is
-checked for entailment against *its cited chunks only* with the NLI
-cross-encoder; disagreements between sources are stated. If too little
+checked for entailment with the NLI cross-encoder against its cited chunks,
+split into single sentences and sentence pairs (cross-encoders judge short
+premises far better than an 800-character chunk; ALL-CAPS figure captions
+are lower-cased first). If the small LLM cited the wrong passage number but
+another retrieved passage entails the claim, the citation is corrected
+(`citation_corrected`) instead of deleting a true statement; bare labels
+("Cedar apple rust") and repeats are dropped; disagreements between sources are stated. If too little
 survives, a short "not enough verified information — ask the KVK / Kisan Call
 Centre" answer replaces the LLM text.
 
