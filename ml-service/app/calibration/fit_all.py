@@ -47,6 +47,7 @@ def main(argv=None) -> int:
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--junk-dir", type=Path, default=None)
     ap.add_argument("--skip-calibration", action="store_true", help="reuse an existing temperature/OOD fit")
+    ap.add_argument("--figures-dir", type=Path, default=s.PROJECT_ROOT / "docs" / "figures")
     args = ap.parse_args(argv)
 
     if not args.dataset_path.exists():
@@ -73,7 +74,7 @@ def main(argv=None) -> int:
     # 1. temperature + OOD
     if not args.skip_calibration:
         log.info("Step 1/5: temperature scaling + OOD gate")
-        report["calibration"] = calib_fit.run(args.dataset_path, models_dir, s.PROJECT_ROOT / "docs" / "figures",
+        report["calibration"] = calib_fit.run(args.dataset_path, models_dir, args.figures_dir,
                                               max_samples=args.max_samples, junk_dir=args.junk_dir)
     cfg_path = models_dir / "model_config.json"
     cfg = json.loads(cfg_path.read_text())
