@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { listPlots, sendAnswerFeedback } from "../../api/account";
+import { listPlots, sendAnswerFeedback, askFollowup } from "../../api/account";
 import { useAuth } from "../../auth/AuthContext";
 import { useTranslation } from "react-i18next";
 import UploadPanel from "../../components/UploadPanel";
@@ -147,6 +147,7 @@ export default function DiagnosePage() {
                 originalPreviewUrl={previewUrl}
                 showRemovedClaims={user?.role === "expert" || user?.role === "admin"}
                 onFeedback={result.scan_id ? (kind) => sendAnswerFeedback(result.scan_id, kind) : undefined}
+                askFollowup={result.confidence_level !== "unreliable" ? askFollowup : undefined}
               />
             )}
 

@@ -44,7 +44,8 @@ describe("SymptomQuestions", () => {
     const onDone = vi.fn();
     render(<SymptomQuestions result={RESULT} player={player} onDone={onDone} onCancel={() => {}} />);
     expect(await screen.findByText("Rings like a target?")).toBeInTheDocument();
-    expect(player.play).toHaveBeenCalledWith(["en.q_tomato_early_blight_vs_tomato_late_blight.q1"]);
+    // The audio is played from a passive effect that can run just after the text appears.
+    await waitFor(() => expect(player.play).toHaveBeenCalledWith(["en.q_tomato_early_blight_vs_tomato_late_blight.q1"]));
     fireEvent.click(screen.getByRole("button", { name: "Yes" }));
     expect(await screen.findByText("White fuzzy growth below?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Not sure" }));

@@ -175,6 +175,22 @@ export default function farmerRoutes(db, deps = {}) {
     }
   });
 
+  // --- Follow-up question (trust-first, same gates as the main answer) ----
+  const followupSchema = z.object({
+    question: z.string().trim().min(2).max(300),
+    candidates: z.array(z.object({ class_key: classKey, probability: z.number().min(0).max(1) })).min(1).max(10),
+  });
+  router.post("/followup", farmerPredictLimiter(), async (req, res, next) => {
+    try {
+      const parsed = followupSchema.safeParse(req.body || {});
+      if (!parsed.success) return res.status(400).json({ error: "validation_error", detail: "question (2-300 chars) and candidates are required." });
+      const { status, data } = await mlJson("/api/followup", { method: "POST", body: parsed.data });
+      return res.status(status).json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // --- Anonymous answer feedback (no scan id, image or location) --------
   router.post("/feedback", async (req, res, next) => {
     try {

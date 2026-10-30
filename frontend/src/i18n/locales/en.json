@@ -574,5 +574,12 @@
       "no_citation": "no source was given",
       "not_supported_by_cited_source": "the cited source does not say this"
     }
+  },
+  "followup": {
+    "title": "Ask a question about this result",
+    "label": "Your question",
+    "placeholder": "e.g. How does this disease spread?",
+    "ask": "Ask",
+    "failed": "Could not get an answer right now. Please try again."
   }
 }

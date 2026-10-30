@@ -60,3 +60,43 @@ async def refine(req: RefineRequest):
         "note": "Probabilities updated from your answers using documented question likelihoods. "
                 "This is indicative, not a laboratory diagnosis.",
     }
+
+
+class FollowupRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=300)
+    candidates: list[Candidate] = Field(min_length=1, max_length=10)
+
+
+@router.post("/followup")
+async def followup(req: FollowupRequest):
+    """A farmer's follow-up question, answered through the trust-first gates (app/trust/followup.py)."""
+    from app.faithfulness.checker import get_nli_model
+    from app.schemas.prediction import CandidateProbability, SourceCitation
+    from app.trust.followup import answer_followup
+    from app.trust.policy import decide_policy
+    from app.trust.sources import chunk_source
+
+    cands = sorted((c.model_dump() for c in req.candidates), key=lambda c: -c["probability"])
+    diag = build_diagnosis([ClassProbability(c["class_key"], c["probability"]) for c in cands])
+    top = []
+    for c in cands[:5]:
+        crop, _, disease = c["class_key"].partition("___")
+        top.append(CandidateProbability(class_key=c["class_key"], crop=crop.replace("_", " "),
+                                        disease=disease.replace("_", " "), probability=c["probability"]))
+    policy = decide_policy(diag, top)
+    try:
+        ans = answer_followup(req.question, policy, diag.top_confidence, diag.confidence_level, nli=get_nli_model())
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Please type a question.")
+    return {
+        "question": ans.question,
+        "explanation": str(ans.explanation),
+        "trust": ans.trust.to_schema().model_dump() if ans.trust else {"level": "not_enough_evidence", "mode": policy.mode},
+        "retrieval_status": ans.retrieval_status,
+        "sources": [
+            SourceCitation(title=c.title, organization=c.organization, page=c.page_number, source_url=c.source_url or None,
+                           relevance_score=c.relevance_score, excerpt=(c.text[:280] + "...") if len(c.text) > 280 else c.text,
+                           tier=chunk_source(c).tier, tier_label=chunk_source(c).label).model_dump()
+            for c in ans.chunks
+        ],
+    }

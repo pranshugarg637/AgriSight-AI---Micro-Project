@@ -301,6 +301,22 @@ export default function accountRoutes(db, deps = {}) {
     }
   });
 
+  // ---- follow-up question (trust-first) ------------------------------
+  router.post("/followup", async (req, res, next) => {
+    try {
+      const schema = z.object({
+        question: z.string().trim().min(2).max(300),
+        candidates: z.array(z.object({ class_key: z.string().max(160), probability: z.number().min(0).max(1) })).min(1).max(10),
+      });
+      const parsed = schema.safeParse(req.body || {});
+      if (!parsed.success) return res.status(400).json({ error: "validation_error", detail: "question (2-300 chars) and candidates are required." });
+      const { status, data } = await mlJson("/api/followup", { method: "POST", body: parsed.data });
+      res.status(status).json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // ---- symptom-question refinement (Account Mode) ------------------
   router.post("/refine", async (req, res, next) => {
     try {

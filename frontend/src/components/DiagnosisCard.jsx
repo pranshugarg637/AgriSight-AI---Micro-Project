@@ -5,9 +5,10 @@ import GradCamView from "./GradCamView";
 import ExplanationSections from "./ExplanationSections";
 import SourcesList from "./SourcesList";
 import TrustPanel from "./TrustPanel";
+import FollowupQuestion from "./FollowupQuestion";
 import "./DiagnosisCard.css";
 
-export default function DiagnosisCard({ result, originalPreviewUrl, onFeedback, showRemovedClaims = false }) {
+export default function DiagnosisCard({ result, originalPreviewUrl, onFeedback, showRemovedClaims = false, askFollowup }) {
   const { t, i18n } = useTranslation();
   const {
     diagnosis,
@@ -101,6 +102,8 @@ export default function DiagnosisCard({ result, originalPreviewUrl, onFeedback, 
           <section className="diagnosis-card__section">
             <SourcesList sources={sources} retrievalStatus={retrievalStatus} />
           </section>
+
+          <FollowupQuestion candidates={result.top_candidates} ask={askFollowup} />
         </>
       )}
 
