@@ -87,6 +87,13 @@ class Settings:
     LLM_MODEL: str = os.getenv("LLM_MODEL", "llama3.2")
     LLM_TIMEOUT_SECONDS: int = _get_int("LLM_TIMEOUT_SECONDS", 60)
     LLM_TEMPERATURE: float = _get_float("LLM_TEMPERATURE", 0.2)
+    # Trust-first answers (docs/evaluation.md §10): structured claims with
+    # evidence ids, diagnosis-controlled advice, source tiers, number/chemical
+    # guard, per-claim verification. false = the v2 free-text explanation.
+    TRUST_FIRST_ENABLED: bool = os.getenv("TRUST_FIRST_ENABLED", "true").lower() in ("1", "true", "yes")
+    TRUST_MIN_TIER2_SOURCES: int = _get_int("TRUST_MIN_TIER2_SOURCES", 2)
+    # Hindi/other translations are back-translated and checked (numbers, chemical names, NLI).
+    TRANSLATION_FIDELITY_CHECK: bool = os.getenv("TRANSLATION_FIDELITY_CHECK", "true").lower() in ("1", "true", "yes")
 
     # --- Image validation ---
     MAX_IMAGE_SIZE_MB: float = _get_float("MAX_IMAGE_SIZE_MB", 8.0)

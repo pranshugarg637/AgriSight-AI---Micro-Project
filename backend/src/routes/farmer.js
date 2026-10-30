@@ -175,6 +175,31 @@ export default function farmerRoutes(db, deps = {}) {
     }
   });
 
+  // --- Anonymous answer feedback (no scan id, image or location) --------
+  router.post("/feedback", async (req, res, next) => {
+    try {
+      const parsed = z
+        .object({
+          kind: z.enum(["helped", "not_helped", "wrong_disease"]),
+          class_key: classKey.optional(),
+          trust_level: z.enum(["verified", "partly_verified", "not_enough_evidence"]).optional(),
+        })
+        .safeParse(req.body || {});
+      if (!parsed.success) return res.status(400).json({ error: "validation_error", detail: "Invalid feedback." });
+      await db("answer_feedback").insert({
+        scan_id: null,
+        mode: "farmer",
+        kind: parsed.data.kind,
+        class_key: parsed.data.class_key || null,
+        trust_level: parsed.data.trust_level || null,
+        created_at: new Date().toISOString(),
+      });
+      return res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  });
+
   // --- Weather card (no login) -----------------------------------------
   // lat/lng (browser location, with consent) or place=<village/district>
   // (geocoded with Nominatim). Coordinates are rounded and never stored.

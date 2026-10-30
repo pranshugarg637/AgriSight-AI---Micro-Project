@@ -30,6 +30,21 @@ class FaithfulnessReport(BaseModel):
     action: str = "none"  # "none" | "removed_unsupported" | "flagged"
 
 
+class TrustReport(BaseModel):
+    """How far the farmer can trust the written answer (app/trust/verify.py)."""
+    level: str  # "verified" | "partly_verified" | "not_enough_evidence"
+    mode: str = "full"  # "full" | "shared_only" | "none" | "healthy"
+    evidence_strength: str = "none"  # "strong" | "weak" | "none"
+    removed_claims: list[dict] = []
+    kept_claims: int = 0
+    nli_checked: bool = False
+    sources_differ: bool = False
+    why: list[str] = []
+    source_tiers: dict = {}
+    verified_sources: int = 0
+    claims: list[dict] = []
+
+
 class SourceCitation(BaseModel):
     title: str
     organization: str
@@ -37,6 +52,8 @@ class SourceCitation(BaseModel):
     source_url: str | None = None
     relevance_score: float
     excerpt: str
+    tier: int | None = None  # 1 Indian authority, 2 foreign extension, 3 unrated
+    tier_label: str | None = None
 
 
 class PredictionResponse(BaseModel):
@@ -58,6 +75,10 @@ class PredictionResponse(BaseModel):
     translation_backend: str | None = None
     translation_status: str = "not_requested"
     faithfulness: FaithfulnessReport | None = None
+    trust: TrustReport | None = None
+    translation_fidelity: dict | None = None
+    conformal_set: list[str] | None = None
+    look_check: dict | None = None
     question_pair: str | None = Field(default=None, description="Cited symptom-question set id when top-2 are close")
     gradcam_image_base64: str | None = None
     gradcam_note: str = "Highlighted regions indicate areas that influenced the model's prediction."

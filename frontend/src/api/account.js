@@ -29,3 +29,6 @@ export const listModelReports = () => authJson("/api/research/model-performance"
 export const getModelReport = (id) => authJson(`/api/research/model-performance/${encodeURIComponent(id)}`);
 export const getModelReportSamples = (id, trueKey, predKey) =>
   authJson(`/api/research/model-performance/${encodeURIComponent(id)}/samples?true=${encodeURIComponent(trueKey)}&pred=${encodeURIComponent(predKey)}`);
+
+/** Feedback on the written answer: "helped" | "not_helped" | "wrong_disease" (wrong_disease also disputes the scan). */
+export const sendAnswerFeedback = (scanId, kind) => authJson(`/api/v2/scans/${scanId}/feedback`, { method: "POST", body: { kind } });

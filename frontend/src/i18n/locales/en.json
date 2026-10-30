@@ -145,7 +145,12 @@
     "none": "No sufficiently relevant sources were found for this diagnosis.",
     "match": "{{percent}}% match",
     "page": "Page {{page}}",
-    "view": "View source"
+    "view": "View source",
+    "tier": {
+      "1": "Indian authority",
+      "2": "University extension (may differ for India)",
+      "3": "Unrated source"
+    }
   },
   "explanation": {
     "title": "Evidence-grounded explanation",
@@ -154,7 +159,8 @@
     "translationUnavailable": "A translation is not available right now, so the explanation is shown in English.",
     "machineTranslated": "Machine translation ({{backend}}). The English text is the checked source; compare both if unsure.",
     "englishOriginal": "English (source)",
-    "translation": "Translation"
+    "translation": "Translation",
+    "translationFidelityFailed": "The translation did not match the English answer exactly (numbers or names changed), so only the English answer is shown."
   },
   "diagnosis": {
     "tag": "Diagnostic record",
@@ -523,5 +529,50 @@
     "emptyStep1": "Open PowerShell in the ml-service folder and activate the virtual environment (venv\\Scripts\\activate).",
     "emptyStep2": "Run:",
     "emptyStep3": "Reload this page."
+  },
+  "trust": {
+    "title": "How far you can trust this answer",
+    "level": {
+      "verified": "✔ Verified by {{n}} source(s)",
+      "partly_verified": "Partly verified",
+      "not_enough_evidence": "Not enough evidence"
+    },
+    "mode": {
+      "shared_only": "Only steps safe for all possible diseases"
+    },
+    "whySeeing": "Why am I seeing this?",
+    "claimSources": "Which source supports each statement",
+    "removed_one": "{{count}} statement was removed",
+    "removed_other": "{{count}} statements were removed",
+    "removedExplain": "They were removed because the sources did not support them. Nothing unsupported is shown.",
+    "feedback": "Was this answer useful?",
+    "helped": "This helped",
+    "notHelped": "This did not help",
+    "wrongDisease": "Wrong disease",
+    "thanks": "Thank you — your feedback was recorded.",
+    "why": {
+      "reliable": "The photo gave a clear result.",
+      "confidence_not_high": "The system is not sure which disease it is, so only steps that are safe for every possibility are shown.",
+      "several_possible_diseases": "More than one disease is possible.",
+      "attention_off_target": "The system was not looking at the diseased part of the leaf.",
+      "weak_evidence": "Only one non-Indian source supports this. Confirm with your KVK.",
+      "chemicals_need_stronger_source": "Chemical names are only shown when an Indian authority or two independent sources support them.",
+      "sources_differ": "Sources differ on some points — please confirm with an expert.",
+      "not_checked_by_nli": "The automatic fact-check model was not available, so statements were only checked for invented numbers and chemicals.",
+      "nothing_verified_left": "No statement could be verified against the documents.",
+      "insufficient_evidence": "No document about this disease was found.",
+      "knowledge_base_empty": "The document library is empty.",
+      "low_confidence": "The photo was not clear enough to name a disease.",
+      "not_a_leaf": "The photo does not look like a leaf.",
+      "unsupported_crop": "This leaf does not look like the crops the app knows.",
+      "healthy_class": "No supported disease was found."
+    },
+    "reason": {
+      "number_not_in_source": "a number not found in the source",
+      "chemical_not_in_source": "a chemical not named in the source",
+      "chemical_not_allowed": "chemicals are not shown until the disease is confirmed",
+      "no_citation": "no source was given",
+      "not_supported_by_cited_source": "the cited source does not say this"
+    }
   }
 }

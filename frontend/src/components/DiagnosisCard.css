@@ -87,3 +87,8 @@
   padding-top: var(--space-sm);
 }
 .diagnosis-card__localized { margin: 0 0 0.3rem; font-weight: 600; }
+
+/* trust panel (reuses badge/btn/muted classes) */
+.trust { margin-bottom: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); }
+.trust details summary { cursor: pointer; color: var(--ink-dim); font-size: var(--fs-small); }
+.trust__src { margin-left: 0.15rem; font-family: var(--font-mono); font-size: var(--fs-caption); }

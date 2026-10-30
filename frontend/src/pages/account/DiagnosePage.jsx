@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { listPlots } from "../../api/account";
+import { listPlots, sendAnswerFeedback } from "../../api/account";
+import { useAuth } from "../../auth/AuthContext";
 import { useTranslation } from "react-i18next";
 import UploadPanel from "../../components/UploadPanel";
 import DiagnosisCard from "../../components/DiagnosisCard";
@@ -13,6 +14,7 @@ const STAGE = { IDLE: -1, DONE: STAGES.length };
 
 export default function DiagnosePage() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const [params] = useSearchParams();
   const followupOf = params.get("followup");
   const [plots, setPlots] = useState([]);
@@ -139,7 +141,14 @@ export default function DiagnosePage() {
                 {t("plots.followup")}: <strong>{t(`plots.outcome.${result.followup.outcome}`)}</strong> ({t("plots.indicative")})
               </p>
             )}
-            {result && !isAnalyzing && <DiagnosisCard result={result} originalPreviewUrl={previewUrl} />}
+            {result && !isAnalyzing && (
+              <DiagnosisCard
+                result={result}
+                originalPreviewUrl={previewUrl}
+                showRemovedClaims={user?.role === "expert" || user?.role === "admin"}
+                onFeedback={result.scan_id ? (kind) => sendAnswerFeedback(result.scan_id, kind) : undefined}
+              />
+            )}
 
             {!result && !isAnalyzing && !error && (
               <div className="app__empty">

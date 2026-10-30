@@ -15,8 +15,11 @@ export default function adminRoutes(db, deps = {}) {
         .where("created_at", ">=", since)
         .select("mode", "class_key", "confidence", "confidence_level", "unreliable_reason", "retrieval_status", "created_at");
       const reviewed = await db("reviewed_labels").where("created_at", ">=", since).select("class_key", "model_class_key");
+      const feedbackRows = await db("answer_feedback").where("created_at", ">=", since).select("mode", "kind");
+      const answer_feedback = { total: feedbackRows.length, helped: 0, not_helped: 0, wrong_disease: 0 };
+      for (const f of feedbackRows) answer_feedback[f.kind] = (answer_feedback[f.kind] || 0) + 1;
       res.set("Cache-Control", "no-store");
-      res.json({ window_days: days, since, ...computeMetrics(scans, reviewed) });
+      res.json({ window_days: days, since, ...computeMetrics(scans, reviewed), answer_feedback });
     } catch (err) {
       next(err);
     }

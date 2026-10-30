@@ -23,6 +23,7 @@ export function parseSections(text) {
 }
 
 const CAUTION_HEADING = "Important caution";
+const CAUTION_HEADINGS = new Set([CAUTION_HEADING, "When to get help"]);
 
 function SectionList({ text, cautionIndex }) {
   const sections = parseSections(text);
@@ -31,7 +32,7 @@ function SectionList({ text, cautionIndex }) {
     <div
       key={i}
       className={`explanation__section ${
-        section.heading === CAUTION_HEADING || i === cautionIndex ? "explanation__section--caution" : ""
+        CAUTION_HEADINGS.has(section.heading) || i === cautionIndex ? "explanation__section--caution" : ""
       }`}
     >
       <h4 className="explanation__heading">{section.heading}</h4>
@@ -68,12 +69,17 @@ export default function ExplanationSections({ explanation, retrievalStatus, tran
   }
 
   const englishSections = parseSections(explanation);
-  const cautionIndex = englishSections.findIndex((s) => s.heading === CAUTION_HEADING);
+  const cautionIndex = englishSections.findIndex((s) => CAUTION_HEADINGS.has(s.heading));
 
   if (!translated) {
     return (
       <div className="explanation">
         {title}
+        {translationStatus === "failed_fidelity" && (
+          <p className="explanation__note" role="note">
+            {t("explanation.translationFidelityFailed")}
+          </p>
+        )}
         {(translationStatus === "unavailable" || translationStatus === "failed") && (
           <p className="explanation__note" role="note">
             {t("explanation.translationUnavailable")}

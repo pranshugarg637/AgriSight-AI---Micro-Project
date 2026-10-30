@@ -207,6 +207,29 @@ export default function accountRoutes(db, deps = {}) {
     }
   });
 
+  // Feedback on the written answer (trust-first). "wrong_disease" also disputes
+  // the scan so it appears in the expert review queue.
+  router.post("/scans/:id/feedback", async (req, res, next) => {
+    try {
+      const parsed = z.object({ kind: z.enum(["helped", "not_helped", "wrong_disease"]) }).safeParse(req.body || {});
+      if (!parsed.success) return res.status(400).json({ error: "validation_error", detail: "kind must be helped, not_helped or wrong_disease." });
+      const row = await ownScan(req, res);
+      if (!row) return;
+      await db("answer_feedback").insert({
+        scan_id: row.id,
+        mode: "account",
+        kind: parsed.data.kind,
+        class_key: row.class_key || null,
+        trust_level: null,
+        created_at: new Date().toISOString(),
+      });
+      if (parsed.data.kind === "wrong_disease") await db("scans").where({ id: row.id }).update({ disputed: true });
+      res.json({ ok: true, disputed: parsed.data.kind === "wrong_disease" });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.post("/scans/:id/actions", validate(actionSchema), async (req, res, next) => {
     try {
       const row = await ownScan(req, res);

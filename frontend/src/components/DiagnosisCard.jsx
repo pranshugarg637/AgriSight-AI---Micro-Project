@@ -4,9 +4,10 @@ import DifferentialList from "./DifferentialList";
 import GradCamView from "./GradCamView";
 import ExplanationSections from "./ExplanationSections";
 import SourcesList from "./SourcesList";
+import TrustPanel from "./TrustPanel";
 import "./DiagnosisCard.css";
 
-export default function DiagnosisCard({ result, originalPreviewUrl }) {
+export default function DiagnosisCard({ result, originalPreviewUrl, onFeedback, showRemovedClaims = false }) {
   const { t, i18n } = useTranslation();
   const {
     diagnosis,
@@ -30,6 +31,7 @@ export default function DiagnosisCard({ result, originalPreviewUrl }) {
     severity_percent: severityPercent,
     severity_band: severityBand,
     segmentation_note: segmentationNote,
+    trust,
   } = result;
 
   const isUnreliable = confidenceLevel === "unreliable";
@@ -86,6 +88,7 @@ export default function DiagnosisCard({ result, originalPreviewUrl }) {
           )}
 
           <section className="diagnosis-card__section">
+            <TrustPanel trust={trust} sources={sources} onFeedback={onFeedback} showRemoved={showRemovedClaims} />
             <ExplanationSections
               explanation={explanation}
               retrievalStatus={retrievalStatus}
