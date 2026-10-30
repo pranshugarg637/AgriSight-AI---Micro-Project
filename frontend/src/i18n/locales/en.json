@@ -581,5 +581,20 @@
     "placeholder": "e.g. How does this disease spread?",
     "ask": "Ask",
     "failed": "Could not get an answer right now. Please try again."
+  },
+  "look": {
+    "attention_off_leaf": "The system was not looking at the leaf, so it is less sure. Take a closer photo of one leaf, filling the frame.",
+    "attention_off_lesion": "The system was not looking at the diseased spots, so it is less sure. Take a closer, sharper photo of the affected area.",
+    "conformal": "",
+    "conformalSet": "Possible diseases (this list contains the right one about {{coverage}}% of the time on test images): {{list}}."
+  },
+  "rel": {
+    "title": "Reliability (when to trust a diagnosis)",
+    "empty": "Not measured yet. On the computer that has the dataset, run:",
+    "help": "Measured on the test split after fitting on the validation split. Lower AURC = the signal is better at flagging wrong diagnoses.",
+    "conformal": "Conformal list: target {{target}}, measured coverage {{coverage}}, average list size {{size}}, worst class {{minClass}}.",
+    "look": "Look-Check flagged {{flagged}} of {{n}} test images and caught {{caught}} of the wrong diagnoses.",
+    "signal": "Signal",
+    "excess": "Excess over best possible"
   }
 }

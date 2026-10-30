@@ -24,6 +24,8 @@ from app.inference.confidence import (
     ClassProbability, build_diagnosis, parse_class_name, DiagnosisResult, mark_out_of_distribution,
 )
 from app.inference.ood import OODConfig, ood_reason
+from app.inference.lookcheck import look_check, downgrade
+from app.calibration.conformal import prediction_set
 
 logger = logging.getLogger(__name__)
 
@@ -144,6 +146,21 @@ class InferenceService:
         finally:
             gradcam.remove_hooks()
 
+        # Look-Check: how much of the heat is on the leaf? Downgrades only when
+        # thresholds were fitted on the validation split (see app/inference/lookcheck.py).
+        try:
+            look = look_check(heatmap, image, self.model_config.get("look_check"))
+        except Exception:
+            logger.exception("Look-Check failed")
+            look = None
+        if look and look["downgraded"] and diagnosis.confidence_level != "unreliable":
+            downgrade(diagnosis, look["reason"])
+
+        # Conformal prediction set (only once fitted): diseases that contain the
+        # true one with the configured coverage, most likely first.
+        conformal_cfg = self.model_config.get("conformal")
+        conformal_set = prediction_set(probs, self.class_names, conformal_cfg) if conformal_cfg else None
+
         overlay = overlay_heatmap_on_image(image, heatmap)
         gradcam_bytes = image_to_bytes(overlay)
         gradcam_base64 = base64.b64encode(gradcam_bytes).decode("utf-8")
@@ -159,6 +176,10 @@ class InferenceService:
             "model_version": self.model_config.get("model_version"),
             "calibrated": "temperature" in self.model_config,
             "ood": ood_details,
+            "look_check": look,
+            "gradcam_heatmap": heatmap,
+            "conformal_set": conformal_set,
+            "conformal_coverage": (1 - conformal_cfg["alpha"]) if conformal_cfg else None,
         }
 
 

@@ -35,3 +35,4 @@ export const sendAnswerFeedback = (scanId, kind) => authJson(`/api/v2/scans/${sc
 
 /** Follow-up question about a result (trust-first answer). */
 export const askFollowup = (question, candidates) => authJson("/api/v2/followup", { method: "POST", body: { question, candidates } });
+export const getReliabilityReport = () => authJson("/api/research/reliability");

@@ -51,3 +51,16 @@ async def get_samples(
             "cd ml-service && python -m app.training.run_evaluation --save-predictions"
         )
     return out
+
+
+@router.get("/research/reliability")
+async def get_reliability():
+    """Conformal coverage, Look-Check and risk-coverage (AURC) from python -m app.calibration.fit_all."""
+    import json
+
+    from app.config import get_settings
+
+    path = get_settings().MODEL_PATH.parent / "reports" / "reliability.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Not measured yet. Run: cd ml-service && python -m app.calibration.fit_all --max-samples 2000")
+    return json.loads(path.read_text())

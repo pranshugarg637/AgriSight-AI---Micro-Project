@@ -136,7 +136,19 @@ def run_prediction(file_bytes: bytes, content_type: str | None, language: str | 
     )
     # Optional lesion segmentation + severity (never raises; skipped for
     # healthy / unreliable results or when the seg model isn't trained).
-    common.update(run_segmentation(validation.image, diagnosis).as_response_fields())
+    seg = run_segmentation(validation.image, diagnosis)
+    common.update(seg.as_response_fields())
+    # Look-Check, lesion part: is the Grad-CAM heat on the predicted lesions?
+    look = result.get("look_check")
+    if look is not None and getattr(seg, "lesion_mask", None) is not None:
+        from app.inference.lookcheck import add_lesion_check, downgrade
+
+        before = look.get("downgraded")
+        add_lesion_check(look, result.get("gradcam_heatmap"), seg.lesion_mask)
+        if look.get("downgraded") and not before:
+            downgrade(diagnosis, look["reason"])
+            common.update(confidence_level=diagnosis.confidence_level, confidence_message=diagnosis.message,
+                          unreliable_reason=getattr(diagnosis, "unreliable_reason", None))
     emit("explain", "done", {"segmentation_status": common["segmentation_status"]})
 
     # Trust-first: the diagnosis decides how much advice is allowed
@@ -144,6 +156,7 @@ def run_prediction(file_bytes: bytes, content_type: str | None, language: str | 
     policy = decide_policy(diagnosis, top_candidates, alternatives_out,
                            conformal_set=result.get("conformal_set"), look_check=result.get("look_check"))
     common["conformal_set"] = result.get("conformal_set")
+    common["conformal_coverage"] = result.get("conformal_coverage")
     common["look_check"] = result.get("look_check")
 
     # Unreliable -> stop before RAG/LLM.

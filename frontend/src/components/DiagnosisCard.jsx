@@ -88,6 +88,20 @@ export default function DiagnosisCard({ result, originalPreviewUrl, onFeedback, 
             </section>
           )}
 
+          {(result.look_check?.downgraded || result.conformal_set?.length > 1) && (
+            <section className="diagnosis-card__section" role="note">
+              {result.look_check?.downgraded && <p>⚠️ {t(`look.${result.look_check.reason}`)}</p>}
+              {result.conformal_set?.length > 1 && (
+                <p>
+                  {t("look.conformalSet", {
+                    coverage: Math.round((result.conformal_coverage || 0.95) * 100),
+                    list: result.conformal_set.map((k) => k.split("___")[1]?.replace(/_/g, " ") || k).join(", "),
+                  })}
+                </p>
+              )}
+            </section>
+          )}
+
           <section className="diagnosis-card__section">
             <TrustPanel trust={trust} sources={sources} onFeedback={onFeedback} showRemoved={showRemovedClaims} />
             <ExplanationSections

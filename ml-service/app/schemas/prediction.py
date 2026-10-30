@@ -78,6 +78,7 @@ class PredictionResponse(BaseModel):
     trust: TrustReport | None = None
     translation_fidelity: dict | None = None
     conformal_set: list[str] | None = None
+    conformal_coverage: float | None = None
     look_check: dict | None = None
     question_pair: str | None = Field(default=None, description="Cited symptom-question set id when top-2 are close")
     gradcam_image_base64: str | None = None

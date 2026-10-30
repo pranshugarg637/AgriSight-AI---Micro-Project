@@ -53,6 +53,7 @@ class SegmentationOutcome:
     lesion_mask_base64: str | None = None
     severity_percent: float | None = None
     severity_band: str | None = None
+    lesion_mask: object = None  # raw boolean mask, never sent to clients
 
     def as_response_fields(self) -> dict:
         return {
@@ -217,6 +218,7 @@ class SegmentationService:
             lesion_mask_base64=base64.b64encode(image_to_bytes(overlay)).decode("utf-8"),
             severity_percent=pct,
             severity_band=severity_band(pct, s.SEG_SEVERITY_MILD_MAX, s.SEG_SEVERITY_MODERATE_MAX),
+            lesion_mask=lesion,
         )
 
 

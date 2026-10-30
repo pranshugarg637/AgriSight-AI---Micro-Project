@@ -30,6 +30,7 @@ export default function researchRoutes() {
   }
 
   router.get("/model-performance", (req, res, next) => relay(res, next, "/api/research/reports"));
+  router.get("/reliability", (req, res, next) => relay(res, next, "/api/research/reliability"));
 
   router.get("/model-performance/:reportId", (req, res, next) => {
     const id = reportId.safeParse(req.params.reportId);
