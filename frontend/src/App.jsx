@@ -12,7 +12,7 @@ import ExpertQueue from "./pages/account/ExpertQueue";
 import SettingsPage from "./pages/account/SettingsPage";
 import AdminMonitor from "./pages/account/AdminMonitor";
 import ConnectionCheck from "./pages/ConnectionCheck";
-import ModelPerformance from "./pages/account/ModelPerformance";
+import ModelPerformance from "./pages/account/ModelPerformance.jsx";
 
 export default function App() {
   return (
