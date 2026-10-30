@@ -13,7 +13,9 @@
     "retention": "node src/db/retention.js",
     "audit": "npm audit --omit=dev",
     "import-help-centers": "node src/scripts/importHelpCenters.js",
-    "smoke-providers": "node src/scripts/smokeProviders.js"
+    "smoke-providers": "node src/scripts/smokeProviders.js",
+    "export-reviewed": "node src/scripts/exportReviewed.js reviewed",
+    "export-series": "node src/scripts/exportReviewed.js series"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

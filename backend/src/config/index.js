@@ -119,6 +119,10 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
 
+  research: {
+    fieldTestDir: resolvePath(env("FIELD_TEST_DIR", "data/field_test")),
+  },
+
   outbound: {
     // Optional HTTP(S) proxy for calls to weather/map providers (college/office networks).
     proxyUrl: env("OUTBOUND_PROXY_URL", ""),

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as api from "../../api/account";
 import ReliabilityCard from "../../components/ReliabilityCard";
+import FieldPhotosCard from "../../components/FieldPhotosCard";
 import {
   classRows,
   crops,
@@ -525,6 +526,7 @@ export default function ModelPerformance() {
       </section>
 
       <ReliabilityCard />
+      <FieldPhotosCard classNames={report.class_names} />
 
       {/* ---------------- top confusions ---------------- */}
       <section className="acct-card" aria-label={t("mp.topConfusions")}>

@@ -596,5 +596,20 @@
     "look": "Look-Check flagged {{flagged}} of {{n}} test images and caught {{caught}} of the wrong diagnoses.",
     "signal": "Signal",
     "excess": "Excess over best possible"
+  },
+  "field": {
+    "title": "Field test set (real farm photos)",
+    "help": "Add real farm photos whose disease was confirmed by an expert. They are kept separate from training and used to measure real-field accuracy. Location data inside the photo is removed.",
+    "count": "{{count}} field photo(s) so far.",
+    "photo": "Photo",
+    "label": "Confirmed disease",
+    "district": "District",
+    "source": "Where the photo came from",
+    "sourceHint": "e.g. own farm visit, KVK Barabanki",
+    "verifiedBy": "Confirmed by (expert)",
+    "upload": "Add photo",
+    "saved": "Saved to the field test set.",
+    "duplicate": "This exact photo is already in the field test set.",
+    "evaluate": "When you have enough photos (aim for 20+ per disease), run:"
   }
 }

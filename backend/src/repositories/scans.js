@@ -16,6 +16,8 @@ export async function recordScan(db, { result, mode, userId = null, plotId = nul
       unreliable_reason: result.unreliable_reason ?? null,
       alternatives: json.dump(result.alternatives ?? []),
       retrieval_status: result.retrieval_status ?? null,
+      severity_percent: Number.isFinite(result.severity_percent) ? result.severity_percent : null,
+      trust_level: result.trust?.level ?? null,
       sources: json.dump(
         (result.sources ?? []).map((s) => ({ title: s.title, organization: s.organization, page: s.page, source_url: s.source_url }))
       ),
