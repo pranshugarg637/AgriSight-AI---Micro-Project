@@ -23,3 +23,9 @@ export async function fetchImageUrl(path) {
 
 /** Live provider status (admin). Slow: it really calls each provider. */
 export const getProviderHealth = () => authJson("/api/health/providers");
+
+/** Research dashboard: saved model-performance reports (admin / expert / researcher). */
+export const listModelReports = () => authJson("/api/research/model-performance");
+export const getModelReport = (id) => authJson(`/api/research/model-performance/${encodeURIComponent(id)}`);
+export const getModelReportSamples = (id, trueKey, predKey) =>
+  authJson(`/api/research/model-performance/${encodeURIComponent(id)}/samples?true=${encodeURIComponent(trueKey)}&pred=${encodeURIComponent(predKey)}`);

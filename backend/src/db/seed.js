@@ -18,6 +18,7 @@ const accounts = [
   { email: process.env.SEED_USER_EMAIL || "demo-user@agrisight.local", role: "user" },
   { email: process.env.SEED_EXPERT_EMAIL || "demo-expert@agrisight.local", role: "expert" },
   { email: process.env.SEED_ADMIN_EMAIL || "demo-admin@agrisight.local", role: "admin" },
+  { email: process.env.SEED_RESEARCHER_EMAIL || "demo-researcher@agrisight.local", role: "researcher" },
 ];
 
 const db = getDb();

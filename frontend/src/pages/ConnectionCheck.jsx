@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BACKEND_URL } from "../api/http";
+import { secureContextState, OK, FAIL, WARN } from "./connectionChecks";
 import "./account/AccountLayout.css";
 
 /**
@@ -11,9 +12,6 @@ import "./account/AccountLayout.css";
  * when something fails. Nothing here is stored or sent anywhere.
  */
 
-const OK = "ok";
-const FAIL = "fail";
-const WARN = "warn";
 
 function Row({ label, state, detail }) {
   const { t } = useTranslation();
@@ -30,53 +28,49 @@ function Row({ label, state, detail }) {
   );
 }
 
-export function secureContextState(win = window) {
-  if (win.isSecureContext) return { state: OK, detail: "secure" };
-  return { state: FAIL, detail: "insecure" };
+/** Ask the backend (and through it the ML service and Ollama) how they are. */
+async function fetchHealth(t) {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/health`, { cache: "no-store" });
+    const data = await res.json();
+    const ml = data?.ml_service || {};
+    return {
+      backend: OK,
+      ml: ml.model_loaded ? OK : ml.status === "unreachable" ? FAIL : WARN,
+      llm: ml.llm_reachable ? OK : FAIL,
+      mlDetail: ml.model_loaded ? t("check.modelLoaded") : ml.detail || t("check.modelNotLoaded"),
+      llmDetail: ml.llm_reachable ? t("check.llmOk") : t("check.llmDown"),
+    };
+  } catch {
+    const detail = t("check.backendDown", { url: `${BACKEND_URL || window.location.origin}/api/health` });
+    return { backend: FAIL, ml: FAIL, llm: FAIL, detail };
+  }
 }
 
 export default function ConnectionCheck() {
   const { t } = useTranslation();
   const [secure] = useState(() => secureContextState());
-  const [camera, setCamera] = useState({ state: null, detail: "" });
-  const [location, setLocation] = useState({ state: null, detail: "" });
+  const [camera, setCamera] = useState(() =>
+    !navigator.mediaDevices?.getUserMedia
+      ? { state: FAIL, detail: window.isSecureContext ? t("check.cameraUnsupported") : t("check.needHttps") }
+      : { state: WARN, detail: t("check.cameraTapToTest") }
+  );
+  const [location, setLocation] = useState(() =>
+    !navigator.geolocation
+      ? { state: FAIL, detail: t("check.locationUnsupported") }
+      : !window.isSecureContext
+        ? { state: FAIL, detail: t("check.needHttps") }
+        : { state: WARN, detail: t("check.locationTapToTest") }
+  );
   const [server, setServer] = useState({ backend: null, ml: null, llm: null, detail: "" });
 
-  const checkServer = useCallback(async () => {
-    setServer({ backend: null, ml: null, llm: null, detail: "" });
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/health`, { cache: "no-store" });
-      const data = await res.json();
-      const ml = data?.ml_service || {};
-      setServer({
-        backend: OK,
-        ml: ml.model_loaded ? OK : ml.status === "unreachable" ? FAIL : WARN,
-        llm: ml.llm_reachable ? OK : FAIL,
-        mlDetail: ml.model_loaded ? t("check.modelLoaded") : ml.detail || t("check.modelNotLoaded"),
-        llmDetail: ml.llm_reachable ? t("check.llmOk") : t("check.llmDown"),
-        kb: ml.knowledge_base_ready,
-      });
-    } catch {
-      setServer({
-        backend: FAIL,
-        ml: FAIL,
-        llm: FAIL,
-        detail: t("check.backendDown", { url: `${BACKEND_URL || window.location.origin}/api/health` }),
-      });
-    }
-  }, [t]);
-
   useEffect(() => {
-    checkServer();
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCamera({ state: FAIL, detail: window.isSecureContext ? t("check.cameraUnsupported") : t("check.needHttps") });
-    } else {
-      setCamera({ state: WARN, detail: t("check.cameraTapToTest") });
-    }
-    if (!navigator.geolocation) setLocation({ state: FAIL, detail: t("check.locationUnsupported") });
-    else if (!window.isSecureContext) setLocation({ state: FAIL, detail: t("check.needHttps") });
-    else setLocation({ state: WARN, detail: t("check.locationTapToTest") });
-  }, [checkServer, t]);
+    let alive = true;
+    fetchHealth(t).then((st) => alive && setServer(st));
+    return () => {
+      alive = false;
+    };
+  }, [t]);
 
   async function testCamera() {
     if (!navigator.mediaDevices?.getUserMedia) return;
@@ -125,7 +119,14 @@ export default function ConnectionCheck() {
           <button type="button" className="btn btn--ghost" onClick={testLocation} disabled={!navigator.geolocation}>
             {t("check.testLocation")}
           </button>
-          <button type="button" className="btn btn--ghost" onClick={checkServer}>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => {
+              setServer({ backend: null, ml: null, llm: null, detail: "" });
+              fetchHealth(t).then(setServer);
+            }}
+          >
             {t("check.recheck")}
           </button>
         </div>

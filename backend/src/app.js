@@ -12,6 +12,7 @@ import farmerRoutes from "./routes/farmer.js";
 import accountRoutes from "./routes/account.js";
 import expertRoutes from "./routes/expert.js";
 import adminRoutes from "./routes/admin.js";
+import researchRoutes from "./routes/research.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 
@@ -66,6 +67,7 @@ export function createApp(options = {}) {
     req.url = "/providers";
     admin(req, res, next);
   });
+  app.use("/api/research", researchRoutes());
   app.use("/api/v2", accountRoutes(db, options.account));
   app.use("/api", predictRoutes(db));
   app.use("/api", statusRoutes);

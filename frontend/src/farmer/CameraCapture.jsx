@@ -4,24 +4,9 @@ import { assessFrame, ANALYSIS_WIDTH, ANALYSIS_HEIGHT, DEFAULT_THRESHOLDS } from
 import { createCaptureMachine, startAnalysisLoop } from "./captureMachine";
 import { captureVideoFrame } from "./imagePrep";
 import { createMetricsRecorder, isCaptureDebugEnabled } from "./captureRecorder";
+import { cameraUnavailableReason, MANUAL_HINT_AFTER_MS } from "./cameraSupport";
 
 const CUE_ICON = { low_light: "☀️", no_leaf: "🍃", come_closer: "🔍", hold_steady: "✋", steady: "👍", captured: "✅" };
-
-/** Seconds without an automatic photo before the manual shutter is pushed forward. */
-export const MANUAL_HINT_AFTER_MS = 8000;
-
-/**
- * Why the camera cannot be used, as a short code the parent turns into a
- * plain-language message: "insecure" (http:// page on a phone),
- * "unsupported" (old browser), "denied" (permission refused),
- * "unavailable" (busy / no camera).
- */
-export function cameraUnavailableReason(win = window, err = null) {
-  if (err) return err?.name === "NotAllowedError" || err?.name === "SecurityError" ? "denied" : "unavailable";
-  if (!win.isSecureContext && !win.navigator?.mediaDevices?.getUserMedia) return "insecure";
-  if (!win.navigator?.mediaDevices?.getUserMedia) return "unsupported";
-  return null;
-}
 
 /**
  * Full-screen rear camera. Analyses ~3 small frames per second locally

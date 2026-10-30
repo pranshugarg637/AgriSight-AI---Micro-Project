@@ -12,6 +12,7 @@ export default function AccountLayout() {
   const navigate = useNavigate();
   const isExpert = user && (user.role === "expert" || user.role === "admin");
   const isAdmin = user && user.role === "admin";
+  const isResearch = user && ["admin", "expert", "researcher"].includes(user.role);
   const [reminders, setReminders] = useState([]);
   useEffect(() => {
     getReminders()
@@ -31,6 +32,7 @@ export default function AccountLayout() {
         <NavLink to="/account/plots">{t("nav.plots")}</NavLink>
         {isExpert && <NavLink to="/account/expert">{t("nav.expert")}</NavLink>}
         {isAdmin && <NavLink to="/account/admin">{t("nav.admin")}</NavLink>}
+        {isResearch && <NavLink to="/account/research">{t("nav.research")}</NavLink>}
         <NavLink to="/account/settings">{t("nav.settings")}</NavLink>
         <span className="acct__spacer" />
         <LanguagePicker onChange={(code) => updateProfile({ preferred_language: code }).catch(() => {})} />

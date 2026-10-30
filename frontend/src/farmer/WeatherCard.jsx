@@ -1,33 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as api from "./api";
-
-const WEATHER_KEY = "agrisight.lastWeather";
-
-function saveLast(data, store = globalThis.localStorage) {
-  try {
-    store?.setItem(WEATHER_KEY, JSON.stringify(data));
-  } catch {
-    /* storage blocked */
-  }
-}
-function loadLast(store = globalThis.localStorage) {
-  try {
-    const raw = store?.getItem(WEATHER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Friendly message for a provider reason code. */
-export function weatherReasonKey(reason) {
-  if (!reason) return null;
-  if (reason === "timeout") return "farmer.weather.reason.timeout";
-  if (reason === "dns" || reason === "network" || reason === "proxy") return "farmer.weather.reason.network";
-  if (String(reason).startsWith("http_")) return "farmer.weather.reason.busy";
-  return "farmer.weather.reason.other";
-}
+import { weatherReasonKey, saveLastWeather as saveLast, loadLastWeather as loadLast } from "./helpData";
 
 /**
  * Weather card for Farmer Mode (no login). Nothing is fetched until the farmer

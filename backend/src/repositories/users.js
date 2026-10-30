@@ -1,6 +1,7 @@
 import { nowIso } from "../db/knex.js";
 
-export const ROLES = ["user", "expert", "admin"];
+// researcher: read-only access to the Research dashboard (model performance).
+export const ROLES = ["user", "expert", "admin", "researcher"];
 
 const PUBLIC_FIELDS = ["id", "email", "role", "preferred_language", "store_location_opt_in", "created_at"];
 

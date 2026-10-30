@@ -40,3 +40,20 @@
 .daybars { display: flex; align-items: flex-end; gap: 2px; height: 120px; border-bottom: 1px solid var(--hairline); margin-bottom: var(--space-sm); }
 .daybars__col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
 .daybars__bar { width: 100%; background: var(--evidence); border-radius: 4px 4px 0 0; min-height: 2px; }
+
+/* Model Performance (research dashboard) -- reuses cards, tables, badges, buttons */
+.mp-scroll { overflow-x: auto; max-width: 100%; }
+.mp-table td, .mp-table th { white-space: nowrap; }
+.mp-sort { font: inherit; font-weight: 600; background: none; border: none; color: var(--ink); cursor: pointer; padding: 0; }
+.mp-sort:focus-visible, .mp-matrix rect:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.mp-bar { display: block; height: 3px; margin-top: 3px; background: var(--hairline); border-radius: 2px; min-width: 48px; }
+.mp-bar span { display: block; height: 100%; background: var(--confidence-high); border-radius: 2px; }
+.mp-weak td { background: var(--confidence-low-dim); }
+.mp-defs { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem var(--space-sm); font-size: var(--fs-small); margin: 0 0 var(--space-sm); }
+.mp-defs dt { font-weight: 600; }
+.mp-defs dd { margin: 0; color: var(--ink-dim); }
+.mp-matrix { display: block; font-family: var(--font-mono); }
+.mp-cell { border-top: 1px solid var(--hairline); margin-top: var(--space-sm); padding-top: var(--space-sm); }
+.mp-legend { columns: 2; font-size: var(--fs-small); color: var(--ink-dim); }
+.mp-check { flex-direction: row !important; align-items: center; gap: 0.4rem; }
+@media (max-width: 640px) { .mp-legend { columns: 1; } }

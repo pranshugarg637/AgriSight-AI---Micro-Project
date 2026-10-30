@@ -12,6 +12,7 @@ import ExpertQueue from "./pages/account/ExpertQueue";
 import SettingsPage from "./pages/account/SettingsPage";
 import AdminMonitor from "./pages/account/AdminMonitor";
 import ConnectionCheck from "./pages/ConnectionCheck";
+import ModelPerformance from "./pages/account/ModelPerformance";
 
 export default function App() {
   return (
@@ -38,6 +39,14 @@ export default function App() {
           element={
             <ProtectedRoute roles={["admin"]}>
               <AdminMonitor />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="research"
+          element={
+            <ProtectedRoute roles={["admin", "expert", "researcher"]}>
+              <ModelPerformance />
             </ProtectedRoute>
           }
         />

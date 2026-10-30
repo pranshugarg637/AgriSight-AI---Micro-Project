@@ -1,30 +1,9 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as api from "./api";
+import { KISAN_CALL_CENTRE, KVK_FINDER_URL, saveLastResults, loadLastResults } from "./helpData";
 
 const km = (m) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);
-
-/** National fallback shown on every help screen (also sent by the server). */
-export const KISAN_CALL_CENTRE = { phone: "1800-180-1551", hours: "6:00–22:00", source_url: "https://mkisan.gov.in/Home/AboutKCC" };
-export const KVK_FINDER_URL = "https://kvk.icar.gov.in/";
-const LAST_RESULTS_KEY = "agrisight.lastHelpResults";
-
-/** Last successful results, kept only on this phone for offline viewing. */
-export function saveLastResults(data, store = globalThis.localStorage) {
-  try {
-    store?.setItem(LAST_RESULTS_KEY, JSON.stringify({ saved_at: new Date().toISOString(), data }));
-  } catch {
-    /* storage blocked */
-  }
-}
-export function loadLastResults(store = globalThis.localStorage) {
-  try {
-    const raw = store?.getItem(LAST_RESULTS_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
 
 function AlwaysHelp({ data }) {
   const { t } = useTranslation();
