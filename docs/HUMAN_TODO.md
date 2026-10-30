@@ -134,8 +134,9 @@ the nearest KVK / agriculture office:
 
 ### 0.9 Field test set — real accuracy on farm photos (ongoing)
 
-1. Log in as a researcher, expert or admin (demo: `demo-researcher@agrisight.local`
-   after `npm run seed`) → **Account → Research** → "Field test set".
+1. Make your own account an admin once (`cd backend`, then
+   `npm run set-role -- your@email.com admin`), log out and log in again →
+   **Account → Research** → "Field test set".
 2. Upload real farm photos **only when an expert has confirmed the disease**.
    Aim for 20+ per disease you want to report on.
 3. Check that none are copies of PlantVillage images:

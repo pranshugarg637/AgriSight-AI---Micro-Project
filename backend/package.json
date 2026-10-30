@@ -14,6 +14,7 @@
     "audit": "npm audit --omit=dev",
     "import-help-centers": "node src/scripts/importHelpCenters.js",
     "smoke-providers": "node src/scripts/smokeProviders.js",
+    "set-role": "node src/scripts/setRole.js",
     "export-reviewed": "node src/scripts/exportReviewed.js reviewed",
     "export-series": "node src/scripts/exportReviewed.js series"
   },
