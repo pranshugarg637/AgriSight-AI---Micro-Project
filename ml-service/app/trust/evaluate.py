@@ -260,7 +260,7 @@ def main(argv=None):
         report["baseline_free_text"] = summarize_baseline([run_case(c, nli=nli, baseline=True) for c in cases if c.get("expected_mode") != "none"])
     out = args.out or (get_settings().MODEL_PATH.parent / "reports" / "rag_eval.json")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({**report, "results": results}, indent=2, ensure_ascii=False))
+    out.write_text(json.dumps({**report, "results": results}, indent=2, ensure_ascii=False), encoding="utf-8")
     write_review_sheet(results)
     print(json.dumps(report, indent=2))
     print(f"\nSaved {out} and {REVIEW}")

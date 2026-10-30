@@ -141,7 +141,7 @@ def _default_report_path() -> Path:
 def _model_config() -> dict:
     p = get_settings().MODEL_CONFIG_PATH
     try:
-        return json.loads(p.read_text()) if p.exists() else {}
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     except Exception:
         return {}
 
@@ -187,7 +187,7 @@ def list_reports() -> list[dict]:
     out = []
     for rid, path in _report_paths().items():
         try:
-            report = json.loads(path.read_text())
+            report = json.loads(path.read_text(encoding="utf-8"))
             meta = _metadata(rid, path, report)
             meta["accuracy"] = report.get("accuracy")
             out.append(meta)
@@ -204,7 +204,7 @@ def question_pairs() -> list[list]:
         out = []
         for f in sorted(Path(questions_dir()).glob("*.json")):
             try:
-                doc = json.loads(f.read_text())
+                doc = json.loads(f.read_text(encoding="utf-8"))
                 a, b = (doc.get("classes") or [None, None])[:2]
                 if a and b:
                     out.append([a, b, bool(doc.get("source_is_placeholder"))])
@@ -221,7 +221,7 @@ def load_report(report_id: str) -> dict | None:
     path = _report_paths().get(report_id)
     if path is None:
         return None
-    report = json.loads(path.read_text())
+    report = json.loads(path.read_text(encoding="utf-8"))
     enriched = enrich_report(report)
     enriched["metadata"] = _metadata(report_id, path, report)
     enriched["question_pairs"] = question_pairs()
@@ -234,7 +234,7 @@ def load_samples(report_id: str, true_class: str, pred_class: str, limit: int = 
     if not path.exists():
         return {"available": False, "samples": [], "total": 0}
     samples, total = [], 0
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         for line in f:
             try:
                 row = json.loads(line)
@@ -260,9 +260,9 @@ def save_report(report: dict, report_id: str, predictions: list[dict] | None = N
     if metadata:
         body["metadata"] = {**(body.get("metadata") or {}), **metadata}
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(body, indent=2))
+    path.write_text(json.dumps(body, indent=2), encoding="utf-8")
     if predictions is not None:
-        with predictions_path(report_id).open("w") as f:
+        with predictions_path(report_id).open("w", encoding="utf-8") as f:
             for row in predictions:
                 f.write(json.dumps(row) + "\n")
     return path

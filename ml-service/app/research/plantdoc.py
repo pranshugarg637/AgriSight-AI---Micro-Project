@@ -79,7 +79,7 @@ def main(argv=None) -> int:
     ap.add_argument("--plantdoc", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
-    names = json.loads(get_settings().CLASS_NAMES_PATH.read_text())
+    names = json.loads(get_settings().CLASS_NAMES_PATH.read_text(encoding="utf-8"))
     print(json.dumps(prepare(args.plantdoc, args.out, names), indent=2))
     return 0
 

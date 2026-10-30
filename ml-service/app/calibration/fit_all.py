@@ -77,9 +77,9 @@ def main(argv=None) -> int:
         report["calibration"] = calib_fit.run(args.dataset_path, models_dir, args.figures_dir,
                                               max_samples=args.max_samples, junk_dir=args.junk_dir)
     cfg_path = models_dir / "model_config.json"
-    cfg = json.loads(cfg_path.read_text())
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     T = float(cfg.get("temperature", 1.0))
-    class_names = json.loads((models_dir / "class_names.json").read_text())
+    class_names = json.loads((models_dir / "class_names.json").read_text(encoding="utf-8"))
 
     device = torch.device("cpu")
     model = build_model(cfg["backbone"], num_classes=cfg["num_classes"], freeze_backbone=False, pretrained=False)
@@ -172,15 +172,15 @@ def main(argv=None) -> int:
     backup = models_dir / "model_config.pre_fit_all.json"
     if not backup.exists():
         shutil.copyfile(cfg_path, backup)
-    cfg = json.loads(cfg_path.read_text())
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     cfg["conformal"] = {k: conformal[k] for k in ("method", "alpha", "qhat", "class_qhat", "class_conditional", "n_calibration")}
     if leaf_thr is not None:
         cfg["look_check"] = {"on_leaf_threshold": leaf_thr, "on_lesion_threshold": None, "fitted_on": "validation split"}
-    cfg_path.write_text(json.dumps(cfg, indent=2))
+    cfg_path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
     report["runtime_seconds"] = round(time.time() - t0, 1)
     out = models_dir / "reports" / "reliability.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2))
+    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k in ("conformal", "look_check")}, indent=2)[:4000])
     print(f"\nSaved {out}. Restart the ML service to use the new settings. Backup: {backup}")
     return 0
