@@ -1,0 +1,933 @@
+{
+  "started_at": "2026-10-30 22:40",
+  "dataset_path": "..\\data\\plantvillage",
+  "calibration": {
+    "calibration": {
+      "temperature": 0.9400526475940534,
+      "fitted_on": "validation split",
+      "n_val": 2000,
+      "n_test": 2000,
+      "val_nll_before": 0.04052132931302931,
+      "val_nll_after": 0.04037272816871437,
+      "test_nll_before": 0.047766677598613694,
+      "test_nll_after": 0.04829995358542361,
+      "test_ece_before": 0.006913851503934639,
+      "test_ece_after": 0.008189879091149283,
+      "test_accuracy": 0.986,
+      "reliability_bins_test_before": [
+        {
+          "lower": 0.0,
+          "upper": 0.0667,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.0667,
+          "upper": 0.1333,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.1333,
+          "upper": 0.2,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.2667,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.2667,
+          "upper": 0.3333,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.3333,
+          "upper": 0.4,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.4667,
+          "count": 1,
+          "mean_confidence": 0.4005226977798592,
+          "accuracy": 0.0
+        },
+        {
+          "lower": 0.4667,
+          "upper": 0.5333,
+          "count": 7,
+          "mean_confidence": 0.5083685191018137,
+          "accuracy": 0.7142857142857143
+        },
+        {
+          "lower": 0.5333,
+          "upper": 0.6,
+          "count": 6,
+          "mean_confidence": 0.5707578647342456,
+          "accuracy": 0.6666666666666666
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.6667,
+          "count": 11,
+          "mean_confidence": 0.6411333864070997,
+          "accuracy": 0.7272727272727273
+        },
+        {
+          "lower": 0.6667,
+          "upper": 0.7333,
+          "count": 10,
+          "mean_confidence": 0.6966078166701386,
+          "accuracy": 0.8
+        },
+        {
+          "lower": 0.7333,
+          "upper": 0.8,
+          "count": 12,
+          "mean_confidence": 0.7645787583571585,
+          "accuracy": 0.5
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.8667,
+          "count": 23,
+          "mean_confidence": 0.8387381993046003,
+          "accuracy": 0.9565217391304348
+        },
+        {
+          "lower": 0.8667,
+          "upper": 0.9333,
+          "count": 29,
+          "mean_confidence": 0.9039288619441047,
+          "accuracy": 0.896551724137931
+        },
+        {
+          "lower": 0.9333,
+          "upper": 1.0,
+          "count": 1901,
+          "mean_confidence": 0.9975438974417296,
+          "accuracy": 0.9957916885849553
+        }
+      ],
+      "reliability_bins_test_after": [
+        {
+          "lower": 0.0,
+          "upper": 0.0667,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.0667,
+          "upper": 0.1333,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.1333,
+          "upper": 0.2,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.2667,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.2667,
+          "upper": 0.3333,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.3333,
+          "upper": 0.4,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.4667,
+          "count": 1,
+          "mean_confidence": 0.4156811685477461,
+          "accuracy": 0.0
+        },
+        {
+          "lower": 0.4667,
+          "upper": 0.5333,
+          "count": 7,
+          "mean_confidence": 0.5137902055823714,
+          "accuracy": 0.7142857142857143
+        },
+        {
+          "lower": 0.5333,
+          "upper": 0.6,
+          "count": 5,
+          "mean_confidence": 0.5722772352974994,
+          "accuracy": 0.6
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.6667,
+          "count": 8,
+          "mean_confidence": 0.6409159459521157,
+          "accuracy": 0.75
+        },
+        {
+          "lower": 0.6667,
+          "upper": 0.7333,
+          "count": 13,
+          "mean_confidence": 0.6972044548922138,
+          "accuracy": 0.7692307692307693
+        },
+        {
+          "lower": 0.7333,
+          "upper": 0.8,
+          "count": 12,
+          "mean_confidence": 0.7767671535448173,
+          "accuracy": 0.5
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.8667,
+          "count": 15,
+          "mean_confidence": 0.8413479911968719,
+          "accuracy": 0.9333333333333333
+        },
+        {
+          "lower": 0.8667,
+          "upper": 0.9333,
+          "count": 29,
+          "mean_confidence": 0.8966778102003886,
+          "accuracy": 0.9655172413793104
+        },
+        {
+          "lower": 0.9333,
+          "upper": 1.0,
+          "count": 1910,
+          "mean_confidence": 0.9978615971894017,
+          "accuracy": 0.9947643979057592
+        }
+      ],
+      "test_tiers_calibrated": {
+        "high": {
+          "share": 0.977,
+          "accuracy": 0.9938587512794268
+        },
+        "low": {
+          "share": 0.0165,
+          "accuracy": 0.6666666666666666
+        },
+        "unreliable": {
+          "share": 0.0065,
+          "accuracy": 0.6153846153846154
+        }
+      }
+    },
+    "ood": {
+      "method": "leaf colour ratio + energy score",
+      "energy_threshold": -2.2493099593557737,
+      "leaf_ratio_threshold": 0.2425558842866536,
+      "target_val_acceptance_energy": 0.95,
+      "target_val_acceptance_leaf": 0.99,
+      "test_false_reject_rate": 0.056,
+      "test_false_reject_by_reason": {
+        "not_a_leaf": 0.015,
+        "unsupported_crop": 0.041
+      },
+      "test_accuracy_on_accepted": 0.9899364406779662,
+      "junk_sets": {
+        "synthetic (weak proxy)": {
+          "n": 70,
+          "false_accept_rate": 0.4857142857142857,
+          "rejected_as_not_a_leaf": 0.37142857142857144,
+          "rejected_as_unsupported_crop": 0.14285714285714285
+        }
+      }
+    },
+    "runtime_seconds": 168.3,
+    "max_samples": 2000,
+    "dataset_path": "..\\data\\plantvillage"
+  },
+  "conformal": {
+    "fit": {
+      "method": "split conformal, score 1 - p(y)",
+      "alpha": 0.05,
+      "target_coverage": 0.95,
+      "n_calibration": 2000,
+      "qhat": 0.05895473011636465,
+      "class_conditional": true,
+      "fallback_classes": [
+        {
+          "class": "Apple___Apple_scab",
+          "n": 28
+        },
+        {
+          "class": "Apple___Cedar_apple_rust",
+          "n": 11
+        },
+        {
+          "class": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "n": 15
+        },
+        {
+          "class": "Grape___healthy",
+          "n": 15
+        },
+        {
+          "class": "Peach___healthy",
+          "n": 6
+        },
+        {
+          "class": "Potato___healthy",
+          "n": 4
+        },
+        {
+          "class": "Raspberry___healthy",
+          "n": 8
+        },
+        {
+          "class": "Strawberry___healthy",
+          "n": 15
+        },
+        {
+          "class": "Tomato___Leaf_Mold",
+          "n": 28
+        },
+        {
+          "class": "Tomato___Tomato_mosaic_virus",
+          "n": 12
+        }
+      ]
+    },
+    "test_class_conditional": {
+      "n": 2000,
+      "coverage": 0.9555,
+      "mean_set_size": 0.969,
+      "singleton_rate": 0.959,
+      "empty_rate": 0.036,
+      "set_size_histogram": {
+        "0": 72,
+        "1": 1918,
+        "2": 10
+      },
+      "min_class_coverage": 0.5714285714285714
+    },
+    "test_marginal_only": {
+      "n": 2000,
+      "coverage": 0.948,
+      "mean_set_size": 0.953,
+      "singleton_rate": 0.953,
+      "empty_rate": 0.047,
+      "set_size_histogram": {
+        "0": 94,
+        "1": 1906
+      },
+      "min_class_coverage": 0.5714285714285714
+    },
+    "test_class_coverage": {
+      "Apple___Apple_scab": 0.9130434782608695,
+      "Apple___Black_rot": 0.9259259259259259,
+      "Apple___Cedar_apple_rust": 1.0,
+      "Apple___healthy": 0.9558823529411765,
+      "Blueberry___healthy": 0.98,
+      "Cherry_(including_sour)___Powdery_mildew": 0.9787234042553191,
+      "Cherry_(including_sour)___healthy": 0.9736842105263158,
+      "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": 0.5714285714285714,
+      "Corn_(maize)___Common_rust_": 0.9777777777777777,
+      "Corn_(maize)___Northern_Leaf_Blight": 0.918918918918919,
+      "Corn_(maize)___healthy": 0.9767441860465116,
+      "Grape___Black_rot": 1.0,
+      "Grape___Esca_(Black_Measles)": 0.9787234042553191,
+      "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": 0.9642857142857143,
+      "Grape___healthy": 0.9166666666666666,
+      "Orange___Haunglongbing_(Citrus_greening)": 0.9624413145539906,
+      "Peach___Bacterial_spot": 0.98,
+      "Peach___healthy": 1.0,
+      "Pepper,_bell___Bacterial_spot": 0.9473684210526315,
+      "Pepper,_bell___healthy": 0.9056603773584906,
+      "Potato___Early_blight": 1.0,
+      "Potato___Late_blight": 0.8918918918918919,
+      "Potato___healthy": 1.0,
+      "Raspberry___healthy": 1.0,
+      "Soybean___healthy": 0.9529411764705882,
+      "Squash___Powdery_mildew": 0.95,
+      "Strawberry___Leaf_scorch": 0.9512195121951219,
+      "Strawberry___healthy": 1.0,
+      "Tomato___Bacterial_spot": 0.958904109589041,
+      "Tomato___Early_blight": 0.9393939393939394,
+      "Tomato___Late_blight": 0.9420289855072463,
+      "Tomato___Leaf_Mold": 0.875,
+      "Tomato___Septoria_leaf_spot": 1.0,
+      "Tomato___Spider_mites Two-spotted_spider_mite": 1.0,
+      "Tomato___Target_Spot": 0.8717948717948718,
+      "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 0.949238578680203,
+      "Tomato___Tomato_mosaic_virus": 1.0,
+      "Tomato___healthy": 0.9393939393939394
+    },
+    "assumption": "Calibration and test images are exchangeable (both PlantVillage). Not guaranteed for field photos."
+  },
+  "look_check": {
+    "on_leaf_threshold": 0.0975644579883911,
+    "rule": "1st percentile of on-leaf ratio among CORRECT validation predictions",
+    "n_val": 2000,
+    "n_test": 2000,
+    "test_flag_rate": 0.018,
+    "test_error_rate_flagged": 0.0,
+    "test_error_rate_not_flagged": 0.014256619144602852,
+    "test_share_of_errors_caught": 0.0,
+    "note": "PlantVillage has plain backgrounds, so this mostly measures lab behaviour; re-run on a field set."
+  },
+  "risk_coverage_test": {
+    "n": 2000,
+    "softmax": {
+      "aurc": 0.0006268921030950406,
+      "optimal_aurc": 0.00010195997433677245,
+      "excess_aurc": 0.0005249321287582681,
+      "error_rate": 0.014,
+      "curve": [
+        {
+          "coverage": 0.05,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.1,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.15,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.2,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.25,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.3,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.35,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.45,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.5,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.55,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.6,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.65,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.7,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.75,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.8,
+          "risk": 0.000625
+        },
+        {
+          "coverage": 0.85,
+          "risk": 0.000588235294117647
+        },
+        {
+          "coverage": 0.9,
+          "risk": 0.0011111111111111111
+        },
+        {
+          "coverage": 0.95,
+          "risk": 0.004210526315789474
+        },
+        {
+          "coverage": 1.0,
+          "risk": 0.014
+        }
+      ]
+    },
+    "softmax_temperature": {
+      "aurc": 0.0006219458974232807,
+      "optimal_aurc": 0.00010195997433677245,
+      "excess_aurc": 0.0005199859230865082,
+      "error_rate": 0.014,
+      "curve": [
+        {
+          "coverage": 0.05,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.1,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.15,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.2,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.25,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.3,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.35,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.45,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.5,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.55,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.6,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.65,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.7,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.75,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.8,
+          "risk": 0.000625
+        },
+        {
+          "coverage": 0.85,
+          "risk": 0.000588235294117647
+        },
+        {
+          "coverage": 0.9,
+          "risk": 0.0011111111111111111
+        },
+        {
+          "coverage": 0.95,
+          "risk": 0.004210526315789474
+        },
+        {
+          "coverage": 1.0,
+          "risk": 0.014
+        }
+      ]
+    },
+    "neg_energy": {
+      "aurc": 0.002426013878027985,
+      "optimal_aurc": 0.00010195997433677245,
+      "excess_aurc": 0.0023240539036912125,
+      "error_rate": 0.014,
+      "curve": [
+        {
+          "coverage": 0.05,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.1,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.15,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.2,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.25,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.3,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.35,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.45,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.5,
+          "risk": 0.002
+        },
+        {
+          "coverage": 0.55,
+          "risk": 0.0018181818181818182
+        },
+        {
+          "coverage": 0.6,
+          "risk": 0.0016666666666666668
+        },
+        {
+          "coverage": 0.65,
+          "risk": 0.002307692307692308
+        },
+        {
+          "coverage": 0.7,
+          "risk": 0.002142857142857143
+        },
+        {
+          "coverage": 0.75,
+          "risk": 0.004
+        },
+        {
+          "coverage": 0.8,
+          "risk": 0.00625
+        },
+        {
+          "coverage": 0.85,
+          "risk": 0.006470588235294118
+        },
+        {
+          "coverage": 0.9,
+          "risk": 0.0077777777777777776
+        },
+        {
+          "coverage": 0.95,
+          "risk": 0.008947368421052631
+        },
+        {
+          "coverage": 1.0,
+          "risk": 0.014
+        }
+      ]
+    },
+    "look_check_ratio": {
+      "aurc": 0.010905671294877144,
+      "optimal_aurc": 0.00010195997433677245,
+      "excess_aurc": 0.01080371132054037,
+      "error_rate": 0.014,
+      "curve": [
+        {
+          "coverage": 0.05,
+          "risk": 0.01
+        },
+        {
+          "coverage": 0.1,
+          "risk": 0.005
+        },
+        {
+          "coverage": 0.15,
+          "risk": 0.006666666666666667
+        },
+        {
+          "coverage": 0.2,
+          "risk": 0.0075
+        },
+        {
+          "coverage": 0.25,
+          "risk": 0.008
+        },
+        {
+          "coverage": 0.3,
+          "risk": 0.008333333333333333
+        },
+        {
+          "coverage": 0.35,
+          "risk": 0.012857142857142857
+        },
+        {
+          "coverage": 0.4,
+          "risk": 0.01125
+        },
+        {
+          "coverage": 0.45,
+          "risk": 0.011111111111111112
+        },
+        {
+          "coverage": 0.5,
+          "risk": 0.012
+        },
+        {
+          "coverage": 0.55,
+          "risk": 0.01090909090909091
+        },
+        {
+          "coverage": 0.6,
+          "risk": 0.01
+        },
+        {
+          "coverage": 0.65,
+          "risk": 0.012307692307692308
+        },
+        {
+          "coverage": 0.7,
+          "risk": 0.011428571428571429
+        },
+        {
+          "coverage": 0.75,
+          "risk": 0.012666666666666666
+        },
+        {
+          "coverage": 0.8,
+          "risk": 0.011875
+        },
+        {
+          "coverage": 0.85,
+          "risk": 0.012941176470588235
+        },
+        {
+          "coverage": 0.9,
+          "risk": 0.013888888888888888
+        },
+        {
+          "coverage": 0.95,
+          "risk": 0.01368421052631579
+        },
+        {
+          "coverage": 1.0,
+          "risk": 0.014
+        }
+      ]
+    },
+    "softmax_T+look_check": {
+      "aurc": 0.002648603488742092,
+      "optimal_aurc": 0.00010195997433677245,
+      "excess_aurc": 0.00254664351440532,
+      "error_rate": 0.014,
+      "curve": [
+        {
+          "coverage": 0.05,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.1,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.15,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.2,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.25,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.3,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.35,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.45,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.5,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.55,
+          "risk": 0.0018181818181818182
+        },
+        {
+          "coverage": 0.6,
+          "risk": 0.0016666666666666668
+        },
+        {
+          "coverage": 0.65,
+          "risk": 0.003076923076923077
+        },
+        {
+          "coverage": 0.7,
+          "risk": 0.004285714285714286
+        },
+        {
+          "coverage": 0.75,
+          "risk": 0.005333333333333333
+        },
+        {
+          "coverage": 0.8,
+          "risk": 0.00625
+        },
+        {
+          "coverage": 0.85,
+          "risk": 0.006470588235294118
+        },
+        {
+          "coverage": 0.9,
+          "risk": 0.008333333333333333
+        },
+        {
+          "coverage": 0.95,
+          "risk": 0.009473684210526316
+        },
+        {
+          "coverage": 1.0,
+          "risk": 0.014
+        }
+      ]
+    },
+    "softmax_T+energy+look_check": {
+      "aurc": 0.0018665561062261324,
+      "optimal_aurc": 0.00010195997433677245,
+      "excess_aurc": 0.00176459613188936,
+      "error_rate": 0.014,
+      "curve": [
+        {
+          "coverage": 0.05,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.1,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.15,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.2,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.25,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.3,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.35,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.4,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.45,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.5,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.55,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.6,
+          "risk": 0.0
+        },
+        {
+          "coverage": 0.65,
+          "risk": 0.002307692307692308
+        },
+        {
+          "coverage": 0.7,
+          "risk": 0.002142857142857143
+        },
+        {
+          "coverage": 0.75,
+          "risk": 0.0026666666666666666
+        },
+        {
+          "coverage": 0.8,
+          "risk": 0.0025
+        },
+        {
+          "coverage": 0.85,
+          "risk": 0.005294117647058823
+        },
+        {
+          "coverage": 0.9,
+          "risk": 0.007222222222222222
+        },
+        {
+          "coverage": 0.95,
+          "risk": 0.008947368421052631
+        },
+        {
+          "coverage": 1.0,
+          "risk": 0.014
+        }
+      ]
+    },
+    "how_to_read": "Lower AURC is better. Compare each signal with 'softmax_temperature'."
+  },
+  "runtime_seconds": 1028.2
+}
