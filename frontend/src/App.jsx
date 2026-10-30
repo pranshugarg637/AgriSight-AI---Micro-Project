@@ -11,6 +11,7 @@ import PlotDetail from "./pages/account/PlotDetail";
 import ExpertQueue from "./pages/account/ExpertQueue";
 import SettingsPage from "./pages/account/SettingsPage";
 import AdminMonitor from "./pages/account/AdminMonitor";
+import ConnectionCheck from "./pages/ConnectionCheck";
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
       <Route path="/farmer/*" element={<FarmerApp />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/check" element={<ConnectionCheck />} />
       <Route
         path="/account"
         element={

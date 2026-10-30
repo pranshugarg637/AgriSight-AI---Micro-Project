@@ -90,3 +90,22 @@
 .fq__no { background: #8a2a1e; }
 .fhelp__input { display:block; font: inherit; font-size: 1.2rem; padding: 0.6rem; border-radius: 12px; min-height: 56px; width: min(92vw, 420px); margin-top: 0.3rem; }
 .farmer__stage { font-size: 1.3rem; font-weight: 700; }
+
+/* camera: manual-shutter hint, side buttons, developer metrics overlay */
+.fcam__shutter--hint { border-color: #ffd84d; background: rgba(255, 216, 77, 0.35); animation: fpulse 1.2s ease-in-out infinite; }
+@keyframes fpulse { 50% { transform: translateX(-50%) scale(1.08); } }
+.fcam__side { position: absolute; bottom: 2rem; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; background: rgba(0, 0, 0, 0.5); font-size: 1.8rem; cursor: pointer; }
+.fcam__side--left { left: 1.2rem; }
+.fcam__side--right { right: 1.2rem; }
+.fcam__side:focus-visible, .fcam__shutter:focus-visible { outline: 4px solid #ffd84d; outline-offset: 2px; }
+.fcam__debug { position: absolute; left: 0.5rem; right: 0.5rem; top: 4.5rem; background: rgba(0, 0, 0, 0.75); color: #cfe3d3; font-size: 0.75rem; padding: 0.4rem; border-radius: 8px; display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.fcam__debug button { font: inherit; padding: 0.3rem 0.6rem; border-radius: 6px; }
+
+/* weather card (home screen) */
+.fweather { width: min(92vw, 420px); background: #1d2d22; border: 2px solid #3f6a4a; border-radius: 16px; padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.fweather__days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 0.4rem; }
+.fweather__day { background: #253a2c; border-radius: 12px; padding: 0.4rem; text-align: center; font-size: 0.95rem; }
+.fweather__day strong { display: block; font-size: 1rem; }
+.fweather__row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.fweather__row input { font: inherit; flex: 1; min-width: 0; padding: 0.6rem; border-radius: 12px; border: 2px solid #3f6a4a; background: #0f1712; color: #fff; }
+.fweather__meta { font-size: 0.85rem; color: #9fb7a5; }

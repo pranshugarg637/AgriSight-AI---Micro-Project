@@ -20,3 +20,6 @@ export async function fetchImageUrl(path) {
   if (!res.ok) await parseResponse(res);
   return URL.createObjectURL(await res.blob());
 }
+
+/** Live provider status (admin). Slow: it really calls each provider. */
+export const getProviderHealth = () => authJson("/api/health/providers");

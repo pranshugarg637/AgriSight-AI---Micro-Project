@@ -12,6 +12,7 @@ import { createShopProvider, ShopFinder } from "../services/shops/index.js";
 import { HelpCenterDirectory } from "../services/helpCenters.js";
 import { NominatimGeocoder } from "../services/geocoder.js";
 import { isValidLatLng } from "../services/geo.js";
+import { WeatherService, summarizeDaily } from "../services/weather.js";
 
 /**
  * Guest / Farmer Mode endpoints -- no login, no personal data, no history.
@@ -141,6 +142,13 @@ export default function farmerRoutes(db, deps = {}) {
   const shopFinder = deps.shopFinder || new ShopFinder(createShopProvider());
   const helpDirectory = deps.helpDirectory || new HelpCenterDirectory(config.help.helpCentersDir);
   const geocoder = deps.geocoder || new NominatimGeocoder();
+  const weather = deps.weather || new WeatherService();
+
+  // Always shown so the help screen is never empty (national helpline + KVK finder).
+  const alwaysAvailable = () => ({
+    kisan_call_centre: config.help.kisanCallCentre,
+    kvk_finder_url: config.help.kvkFinderUrl,
+  });
 
   const readLatLng = (req) => {
     const lat = parseFloat(req.query.lat);
@@ -160,6 +168,49 @@ export default function farmerRoutes(db, deps = {}) {
         offices,
         stock_disclaimer: "A listing does not guarantee that a product is in stock.",
         office_fallback: result.shops.length === 0,
+        ...alwaysAvailable(),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // --- Weather card (no login) -----------------------------------------
+  // lat/lng (browser location, with consent) or place=<village/district>
+  // (geocoded with Nominatim). Coordinates are rounded and never stored.
+  router.get("/weather", async (req, res, next) => {
+    try {
+      let point = readLatLng(req);
+      let place = null;
+      if (!point) {
+        const q = String(req.query.place || "").trim();
+        if (q.length < 2 || q.length > 120) {
+          return res.status(400).json({ error: "validation_error", detail: "lat and lng, or place (2-120 chars), are required." });
+        }
+        let places = [];
+        try {
+          places = await geocoder.search(q);
+        } catch (err) {
+          return res.status(502).json({ error: "provider_unavailable", reason: err.reason || "network", detail: "Place search is unavailable right now." });
+        }
+        if (!places.length) return res.status(404).json({ error: "place_not_found", detail: "Place not found. Check the spelling." });
+        place = places[0].name;
+        point = { lat: places[0].lat, lng: places[0].lng };
+      }
+      const days = Math.min(7, Math.max(1, parseInt(req.query.days || "7", 10) || 7));
+      const forecast = await weather.forecast(point.lat, point.lng, days);
+      res.set("Cache-Control", "no-store");
+      return res.json({
+        available: Boolean(forecast.available),
+        place,
+        source: forecast.source,
+        attribution: forecast.attribution || null,
+        fetched_at: forecast.fetched_at || null,
+        stale: Boolean(forecast.stale),
+        reason: forecast.available && !forecast.stale ? null : forecast.reason || "weather_unavailable",
+        timezone: forecast.timezone || null,
+        days: forecast.available ? summarizeDaily(forecast.hourly) : [],
+        note: "Weather forecast only. Favourable weather for a disease does not mean the plant is infected.",
       });
     } catch (err) {
       next(err);
@@ -174,11 +225,11 @@ export default function farmerRoutes(db, deps = {}) {
     const point = readLatLng(req);
     if (point) {
       res.set("Cache-Control", "no-store");
-      return res.json({ centers: helpDirectory.nearest(point.lat, point.lng, 5) });
+      return res.json({ centers: helpDirectory.nearest(point.lat, point.lng, 5), ...alwaysAvailable() });
     }
     const state = String(req.query.state || "");
     if (!/^[a-z0-9_-]{1,60}$/.test(state)) return res.status(400).json({ error: "validation_error", detail: "state or lat/lng required." });
-    return res.json({ centers: helpDirectory.byDistrict(state, req.query.district) });
+    return res.json({ centers: helpDirectory.byDistrict(state, req.query.district), ...alwaysAvailable() });
   });
 
   router.get("/geocode", async (req, res) => {
@@ -188,8 +239,8 @@ export default function farmerRoutes(db, deps = {}) {
       const places = await geocoder.search(q);
       return res.json({ places, attribution: geocoder.attribution });
     } catch (err) {
-      console.warn(`[geocode] provider failed: ${err.code || err.name || "error"}`);
-      return res.status(502).json({ error: "provider_unavailable", detail: "Place search is unavailable right now." });
+      console.warn(`[geocode] provider failed: ${err.reason || err.code || err.name || "error"}`);
+      return res.status(502).json({ error: "provider_unavailable", reason: err.reason || "network", detail: "Place search is unavailable right now." });
     }
   });
 

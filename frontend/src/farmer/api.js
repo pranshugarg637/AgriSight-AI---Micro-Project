@@ -35,6 +35,9 @@ export const getHelpIndex = () => getJson(`/api/farmer/help-centers/index`);
 export const getHelpCenters = (state, district) =>
   getJson(`/api/farmer/help-centers?state=${encodeURIComponent(state)}&district=${encodeURIComponent(district || "")}`);
 export const geocodePlace = (q) => getJson(`/api/farmer/geocode?q=${encodeURIComponent(q)}`);
+/** 7-day forecast summary: { lat, lng } or { place }. */
+export const getWeather = ({ lat, lng, place } = {}) =>
+  getJson(place ? `/api/farmer/weather?place=${encodeURIComponent(place)}` : `/api/farmer/weather?lat=${lat}&lng=${lng}`);
 
 /** One-shot location with a timeout; never cached or stored by the app. */
 export function getPositionOnce({ timeout = 15000 } = {}) {

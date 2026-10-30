@@ -62,7 +62,7 @@ services:
       DATABASE_URL: postgres://agrisight:${POSTGRES_PASSWORD}@db:5432/agrisight
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
-      TRUST_PROXY: ${TRUST_PROXY:-loopback}
+      TRUST_PROXY: ${TRUST_PROXY:-loopback, uniquelocal}
       IMAGE_STORE_DIR: /app/backend/data/images
     volumes:
       - images:/app/backend/data/images
@@ -75,7 +75,7 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
       args:
-        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://localhost:5000}
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-}
     depends_on: [backend]
     ports:
       - "8080:80"

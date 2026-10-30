@@ -11,6 +11,8 @@ import SymptomQuestions from "./SymptomQuestions";
 import { ClipPlayer } from "./audioPlayer";
 import { buildSpokenResult } from "./safetyGating";
 import { farmerPredict, getScriptBundle } from "./api";
+import { prepareForUpload } from "./imagePrep";
+import WeatherCard from "./WeatherCard";
 import * as offline from "../offline/classifier";
 import * as queue from "../offline/queue";
 import { cacheForOffline } from "../offline/pwa";
@@ -36,6 +38,8 @@ export default function FarmerApp({ player: injectedPlayer } = {}) {
   const [stage, setStage] = useState(null);
   const [readyResults, setReadyResults] = useState([]);
   const [offlineMsg, setOfflineMsg] = useState(null);
+  // The last photo that failed to upload, so the farmer can retry without retaking it.
+  const [failedFile, setFailedFile] = useState(null);
 
   // When the connection returns, send queued offline photos for the full check.
   useEffect(() => {
@@ -87,9 +91,12 @@ export default function FarmerApp({ player: injectedPlayer } = {}) {
     if (screen === "result" && gating) player.play(gating.playlist);
   }, [screen, gating, player]);
 
-  async function analyse(file) {
+  async function analyse(original) {
     setError(null);
     setResult(null);
+    setFailedFile(null);
+    // Smaller upload (<= 1600 px JPEG, orientation fixed) for slow rural networks.
+    const file = await prepareForUpload(original);
     setPhotoUrl((old) => {
       if (old) URL.revokeObjectURL(old);
       return URL.createObjectURL(file);
@@ -111,12 +118,38 @@ export default function FarmerApp({ player: injectedPlayer } = {}) {
         // unusable photo (blurry/too small): same safe message as "cannot tell"
         setResult({ confidence_level: "unreliable", unreliable_reason: "unusable_photo" });
         setScreen("result");
-      } else {
-        setError(err?.status === 429 ? t("farmer.tooMany") : t("farmer.networkError"));
+      } else if (err?.status === 429) {
+        setError(t("farmer.tooMany"));
         setScreen("home");
+      } else {
+        // Keep the photo: the farmer can try again, save it for later, or retake.
+        setFailedFile(file);
+        setError(t("farmer.networkError"));
+        setScreen("failed");
         say("network_error");
       }
     }
+  }
+
+  async function saveFailedForLater() {
+    const file = failedFile;
+    setFailedFile(null);
+    setError(null);
+    try {
+      await queue.enqueuePhoto(file, lang, null);
+      setOfflineMsg(t("farmer.offline.queued"));
+      say("offline_queued");
+    } catch {
+      setOfflineMsg(t("farmer.retry.saveFailed"));
+    }
+    setScreen("home");
+  }
+
+  function cameraMessage(reason) {
+    if (reason === "insecure") return t("farmer.camera.insecure");
+    if (reason === "denied") return t("farmer.camera.denied");
+    if (reason === "unsupported") return t("farmer.camera.unsupported");
+    return t("farmer.cameraUnavailable");
   }
 
   async function analyseOffline(file) {
@@ -171,8 +204,27 @@ export default function FarmerApp({ player: injectedPlayer } = {}) {
       {error && (
         <p className="farmer__error" role="alert">
           {error}
+          {screen === "home" && (
+            <>
+              {" "}
+              <Link to="/check">{t("check.link")}</Link>
+            </>
+          )}
         </p>
       )}
+
+      <input
+        ref={galleryRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        data-testid="farmer-gallery"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) analyse(f);
+        }}
+      />
 
       {screen === "home" && (
         <main className="farmer__home">
@@ -183,15 +235,8 @@ export default function FarmerApp({ player: injectedPlayer } = {}) {
           <button type="button" className="fbtn fbtn--big" onClick={() => galleryRef.current?.click()}>
             <span aria-hidden="true">🖼️</span> {t("farmer.choosePhoto")}
           </button>
-          <input
-            ref={galleryRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            data-testid="farmer-gallery"
-            onChange={(e) => e.target.files?.[0] && analyse(e.target.files[0])}
-          />
           <p className="fhelp__note">{t("farmer.photoNotStored")}</p>
+          <WeatherCard />
           {offlineMsg && (
             <p className="fhelp__note" role="status">
               📴 {offlineMsg}
@@ -229,12 +274,39 @@ export default function FarmerApp({ player: injectedPlayer } = {}) {
         <CameraCapture
           onCapture={analyse}
           onPrompt={say}
-          onUnavailable={() => {
+          onGallery={() => galleryRef.current?.click()}
+          onUnavailable={(reason) => {
             setScreen("home");
-            setError(t("farmer.cameraUnavailable"));
+            setError(cameraMessage(reason));
             say("camera_denied");
           }}
         />
+      )}
+
+      {screen === "failed" && failedFile && (
+        <main className="farmer__home">
+          <button type="button" className="fbtn fbtn--hero" onClick={() => analyse(failedFile)}>
+            <span aria-hidden="true">🔁</span>
+            <span>{t("farmer.retry.tryAgain")}</span>
+          </button>
+          <button type="button" className="fbtn fbtn--big" onClick={saveFailedForLater}>
+            <span aria-hidden="true">💾</span> {t("farmer.retry.saveForLater")}
+          </button>
+          <button
+            type="button"
+            className="fbtn fbtn--big"
+            onClick={() => {
+              setFailedFile(null);
+              setError(null);
+              setScreen("camera");
+            }}
+          >
+            <span aria-hidden="true">📷</span> {t("farmer.retry.retake")}
+          </button>
+          <Link to="/check" className="fhelp__note">
+            {t("check.link")}
+          </Link>
+        </main>
       )}
 
       {screen === "analysing" && (

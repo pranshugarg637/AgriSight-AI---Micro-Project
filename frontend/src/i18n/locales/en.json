@@ -198,7 +198,8 @@
       "low_light": "More light",
       "hold_steady": "Hold still",
       "steady": "Good — hold still",
-      "captured": "Photo taken"
+      "captured": "Photo taken",
+      "manual": "Press the big button to take the photo"
     },
     "level": {
       "high": "Fairly sure",
@@ -224,13 +225,21 @@
       "searchVillage": "Find shops near this place",
       "placeNotFound": "Place not found. Check the spelling.",
       "searchFailed": "Search is not available right now.",
-      "noShops": "No shops were found nearby. Here is the nearest agriculture office.",
+      "noShops": "No shops were found nearby on the map. See the offices or the helpline below.",
       "offices": "Agriculture offices",
       "shops": "Agri-input shops",
       "stockDisclaimer": "A shop in this list may not have the product you need. Listing is not a recommendation.",
       "call": "Call",
       "map": "Map",
-      "unnamedShop": "Shop (name not listed)"
+      "unnamedShop": "Shop (name not listed)",
+      "always": "Always available",
+      "kcc": "Kisan Call Centre (free helpline)",
+      "kccMeta": "Toll-free {{phone}} · {{hours}} · Hindi and local languages",
+      "findKvk": "Find my nearest KVK",
+      "verified": "checked {{date}}",
+      "savedResults": "No internet — showing the list saved on {{date}}.",
+      "shopSearchBusy": "Shop search is busy right now. Try again in a few minutes, or call the helpline below.",
+      "dialHelpline": "Dial helpline {{phone}}"
     },
     "questions": {
       "unavailable": "Questions are not available right now.",
@@ -244,6 +253,36 @@
       "download": "Save for offline use (~25 MB)",
       "downloaded": "Saved. Quick checks will work without internet.",
       "downloadFailed": "Could not save for offline use (install the app, or the offline model is not set up)."
+    },
+    "camera": {
+      "insecure": "Camera not available on this page because it is not secure. Open the https:// address of the app (ask the person who set it up), or choose a photo instead.",
+      "denied": "Camera not available: permission was refused. Allow the camera for this site in your browser settings, or choose a photo instead.",
+      "unsupported": "Camera not available in this browser. Use Chrome on Android or Safari on iPhone, or choose a photo instead."
+    },
+    "torch": "Torch on or off",
+    "retry": {
+      "tryAgain": "Try again",
+      "saveForLater": "Save and check later",
+      "retake": "Take a new photo",
+      "saveFailed": "Could not save the photo on this phone. Please try again when you have internet."
+    },
+    "debug": {
+      "record": "Record metrics",
+      "stopRecording": "Stop and download"
+    },
+    "weather": {
+      "open": "Weather for my place",
+      "title": "Weather (next 7 days)",
+      "useLocation": "Use my location once",
+      "updated": "Updated {{time}}",
+      "stale": "Could not refresh — showing the last saved forecast.",
+      "note": "This is only the weather forecast. It does not mean your crop has a disease.",
+      "reason": {
+        "timeout": "The weather service took too long. Please try again.",
+        "network": "No connection to the weather service. Check the internet and try again.",
+        "busy": "The weather service is busy right now. Please try again in a few minutes.",
+        "other": "Weather is not available right now."
+      }
     }
   },
   "account": {
@@ -305,7 +344,12 @@
     "level": {
       "favourable_conditions_forecast": "Favourable conditions forecast",
       "no_matching_conditions": "No matching conditions"
-    }
+    },
+    "forecast": "Weather forecast",
+    "temp": "Temperature",
+    "humidity": "Humidity",
+    "rain": "Rain",
+    "stale": "Could not refresh — last forecast from {{time}}."
   },
   "expert": {
     "explain": "Low-confidence, unreliable and disputed scans. Your label is stored for evaluation and possible future retraining only; nothing retrains automatically.",
@@ -344,5 +388,66 @@
     "class": "Class",
     "meanConfidence": "Mean confidence",
     "weekly": "Weekly mean confidence"
+  },
+  "check": {
+    "title": "Connection check",
+    "intro": "Use this page when the camera, location or results do not work on a phone. Each line says what is wrong and what to do.",
+    "ok": "Working",
+    "warn": "Tap to test",
+    "fail": "Not working",
+    "checking": "Checking…",
+    "secure": "Secure page (HTTPS)",
+    "secureOk": "This page is secure, so the camera and location are allowed.",
+    "needHttps": "This page is not secure (it starts with http:// and is not localhost). Phones block the camera and location here. Open the https:// address instead — see docs/PHONE_TESTING.md.",
+    "camera": "Camera",
+    "cameraUnsupported": "This browser cannot use the camera. Use Chrome on Android or Safari on iPhone.",
+    "cameraTapToTest": "Tap “Test camera” to check.",
+    "cameraOk": "The camera works.",
+    "cameraDenied": "Camera permission was refused. Allow the camera for this site in the browser settings, then reload.",
+    "cameraError": "The camera could not start ({{name}}). Close other apps that use the camera and try again.",
+    "location": "Location",
+    "locationUnsupported": "This browser cannot share location. You can type your village name instead.",
+    "locationTapToTest": "Tap “Test location” to check.",
+    "locationOk": "Location works.",
+    "locationDenied": "Location permission was refused. Allow location for this site in the browser settings, or type your village name.",
+    "locationTimeout": "Location took too long. Turn on GPS/location on the phone and try again.",
+    "locationError": "Location is not available right now. You can type your village name instead.",
+    "backend": "App server",
+    "backendOk": "The app server answers.",
+    "backendDown": "The app server did not answer at {{url}}. Make sure the backend is running on the laptop (npm run dev in the backend folder).",
+    "ml": "Disease model",
+    "modelLoaded": "The disease model is loaded.",
+    "modelNotLoaded": "The disease model is not loaded. Check the ML service window for errors.",
+    "llm": "Local AI writer (Ollama)",
+    "llmOk": "Ollama is running. Written explanations will work.",
+    "llmDown": "Ollama is not running. Diagnosis still works, but the written explanation will be missing. Start it with: ollama serve",
+    "testCamera": "Test camera",
+    "testLocation": "Test location",
+    "recheck": "Check again",
+    "address": "This page address:",
+    "backToFarmer": "Back to Farmer Mode",
+    "link": "Problems? Run a connection check"
+  },
+  "providers": {
+    "title": "External services",
+    "explain": "Checks the free weather, map and place-search services, the ML service and the local AI (Ollama) right now. Each check makes one real request.",
+    "check": "Check now",
+    "name": "Service",
+    "status": "Status",
+    "latency": "Time",
+    "detail": "Details",
+    "ok": "OK",
+    "checkedAt": "Checked {{time}}",
+    "reason": {
+      "dns": "Cannot find the server name — this computer has no internet, or DNS is blocked.",
+      "network": "No connection to the server (internet down, firewall, or service not running).",
+      "timeout": "The service did not answer in time.",
+      "proxy": "A proxy is blocking the request. Set OUTBOUND_PROXY_URL in .env.",
+      "http_403": "Refused (403). Usually PROVIDER_USER_AGENT in .env is missing a real contact email.",
+      "http_429": "Too many requests — the free server is busy. Try later.",
+      "http_504": "The free server is overloaded (504). The next server in the list is used automatically.",
+      "model_not_loaded": "The disease model is not loaded in the ML service.",
+      "unreachable": "Ollama is not running. Start it with: ollama serve"
+    }
   }
 }

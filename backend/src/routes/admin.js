@@ -1,8 +1,9 @@
 import express from "express";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { computeMetrics } from "../services/metrics.js";
+import { checkProviders } from "../services/providerHealth.js";
 
-export default function adminRoutes(db) {
+export default function adminRoutes(db, deps = {}) {
   const router = express.Router();
   router.use(requireAuth, requireRole("admin"));
 
@@ -16,6 +17,16 @@ export default function adminRoutes(db) {
       const reviewed = await db("reviewed_labels").where("created_at", ">=", since).select("class_key", "model_class_key");
       res.set("Cache-Control", "no-store");
       res.json({ window_days: days, since, ...computeMetrics(scans, reviewed) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Live status of weather / map / geocoding providers, the ML service and Ollama.
+  router.get("/providers", async (req, res, next) => {
+    try {
+      res.set("Cache-Control", "no-store");
+      res.json(await checkProviders(deps.providerChecks));
     } catch (err) {
       next(err);
     }

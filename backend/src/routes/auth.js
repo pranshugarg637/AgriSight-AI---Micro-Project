@@ -42,10 +42,11 @@ const patchMeSchema = z
   })
   .strict();
 
-function refreshCookieOptions() {
+function refreshCookieOptions(req) {
+  const mode = config.auth.cookieSecure;
   return {
     httpOnly: true,
-    secure: config.auth.cookieSecure,
+    secure: mode === "auto" ? Boolean(req?.secure) : mode,
     sameSite: "strict",
     path: "/api/auth",
     maxAge: config.auth.refreshTokenTtlDays * 86400 * 1000,
@@ -53,11 +54,11 @@ function refreshCookieOptions() {
 }
 
 function setRefreshCookie(res, raw) {
-  res.cookie(config.auth.refreshCookieName, raw, refreshCookieOptions());
+  res.cookie(config.auth.refreshCookieName, raw, refreshCookieOptions(res.req));
 }
 
 function clearRefreshCookie(res) {
-  const { maxAge, ...opts } = refreshCookieOptions();
+  const { maxAge, ...opts } = refreshCookieOptions(res.req);
   res.clearCookie(config.auth.refreshCookieName, opts);
 }
 

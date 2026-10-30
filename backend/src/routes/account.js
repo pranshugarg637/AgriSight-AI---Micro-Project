@@ -8,7 +8,7 @@ import { scanFromRow } from "../repositories/scans.js";
 import { findUserById } from "../repositories/users.js";
 import { getImageStore } from "../services/imageStore.js";
 import { compareScans } from "../services/followup.js";
-import { WeatherService } from "../services/weather.js";
+import { WeatherService, summarizeDaily } from "../services/weather.js";
 import { loadRules, rulesForCrop, assessRisk } from "../services/riskEngine.js";
 import { isValidLatLng } from "../services/geo.js";
 import { mlJson } from "../services/mlClient.js";
@@ -262,7 +262,17 @@ export default function accountRoutes(db, deps = {}) {
       const days = Math.min(7, Math.max(3, parseInt(req.query.days || "7", 10) || 7));
       const forecast = await weather.forecast(lat, lng, days);
       res.set("Cache-Control", "no-store");
-      res.json({ plot_id: plot.id, crop: plot.crop, rules_available: rules.length, ...assessRisk(rules, forecast) });
+      res.json({
+        plot_id: plot.id,
+        crop: plot.crop,
+        rules_available: rules.length,
+        ...assessRisk(rules, forecast),
+        // The plain forecast is always returned, even when no verified rule exists for this crop.
+        forecast_days: forecast.available ? summarizeDaily(forecast.hourly) : [],
+        fetched_at: forecast.fetched_at || null,
+        stale: Boolean(forecast.stale),
+        reason: forecast.available && !forecast.stale ? null : forecast.reason || "weather_unavailable",
+      });
     } catch (err) {
       next(err);
     }

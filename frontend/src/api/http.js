@@ -6,7 +6,15 @@
  * - On a 401 "token_expired", one refresh is attempted (single-flight) and
  *   the request retried once.
  */
-export const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+/*
+ * Same-origin by default: every call goes to "/api/..." on the page's own host.
+ * In development the Vite dev server proxies /api to the backend (vite.config.js),
+ * in Docker/production nginx does (nginx.conf). This is what makes the app work
+ * when a phone opens it via the laptop's IP or a tunnel -- "http://localhost:5000"
+ * on a phone would point at the phone itself.
+ * Set VITE_BACKEND_URL only if the API really lives on another host.
+ */
+export const BACKEND_URL = String(import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
 
 export class ApiError extends Error {
   constructor(message, status, detail) {

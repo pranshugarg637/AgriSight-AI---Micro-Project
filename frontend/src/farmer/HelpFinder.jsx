@@ -4,6 +4,54 @@ import * as api from "./api";
 
 const km = (m) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);
 
+/** National fallback shown on every help screen (also sent by the server). */
+export const KISAN_CALL_CENTRE = { phone: "1800-180-1551", hours: "6:00–22:00", source_url: "https://mkisan.gov.in/Home/AboutKCC" };
+export const KVK_FINDER_URL = "https://kvk.icar.gov.in/";
+const LAST_RESULTS_KEY = "agrisight.lastHelpResults";
+
+/** Last successful results, kept only on this phone for offline viewing. */
+export function saveLastResults(data, store = globalThis.localStorage) {
+  try {
+    store?.setItem(LAST_RESULTS_KEY, JSON.stringify({ saved_at: new Date().toISOString(), data }));
+  } catch {
+    /* storage blocked */
+  }
+}
+export function loadLastResults(store = globalThis.localStorage) {
+  try {
+    const raw = store?.getItem(LAST_RESULTS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function AlwaysHelp({ data }) {
+  const { t } = useTranslation();
+  const kcc = data?.kisan_call_centre || KISAN_CALL_CENTRE;
+  const kvkUrl = data?.kvk_finder_url || KVK_FINDER_URL;
+  return (
+    <section className="fhelp__list" aria-label={t("farmer.help.always")}>
+      <div className="fhelp__item fhelp__item--office">
+        <span className="fhelp__name">
+          <span aria-hidden="true">☎️</span> {t("farmer.help.kcc")}
+        </span>
+        <span className="fhelp__meta">
+          {t("farmer.help.kccMeta", { phone: kcc.phone, hours: kcc.hours })}
+        </span>
+        <span className="fhelp__links">
+          <a className="fbtn fbtn--small fbtn--primary" href={`tel:${String(kcc.phone).replace(/[^\d+]/g, "")}`}>
+            📞 {t("farmer.help.dialHelpline", { phone: kcc.phone })}
+          </a>
+          <a className="fbtn fbtn--small" href={kvkUrl} target="_blank" rel="noopener noreferrer">
+            🏛️ {t("farmer.help.findKvk")}
+          </a>
+        </span>
+      </div>
+    </section>
+  );
+}
+
 function Place({ place, office }) {
   const { t } = useTranslation();
   return (
@@ -13,6 +61,7 @@ function Place({ place, office }) {
       </span>
       <span className="fhelp__meta">
         {place.distance_m != null && <>📍 {km(place.distance_m)} · </>}
+        {place.verified_on && <>✔ {t("farmer.help.verified", { date: place.verified_on })} · </>}
         {place.district || place.address || ""}
       </span>
       <span className="fhelp__links">
@@ -46,6 +95,7 @@ export default function HelpFinder({ primary = "office", onBack, say }) {
   const [stateSlug, setStateSlug] = useState("");
   const [district, setDistrict] = useState("");
   const [village, setVillage] = useState("");
+  const [savedAt, setSavedAt] = useState(null);
 
   useEffect(() => {
     say?.("location_consent");
@@ -53,9 +103,22 @@ export default function HelpFinder({ primary = "office", onBack, say }) {
   }, []);
 
   async function searchAt(lat, lng) {
-    const res = await api.getShops(lat, lng);
+    let res;
+    try {
+      res = await api.getShops(lat, lng);
+    } catch {
+      // No internet / server down: show the last saved list (if any) and the helpline.
+      const last = loadLastResults();
+      setError(t("farmer.help.searchFailed"));
+      setData(last?.data || { shops: [], offices: [], office_fallback: true });
+      setSavedAt(last?.saved_at || null);
+      setStage("results");
+      return;
+    }
+    setSavedAt(null);
     setData(res);
     setStage("results");
+    if (res.shops?.length || res.offices?.length) saveLastResults(res);
     say?.(res.office_fallback ? "no_shops_found" : "stock_disclaimer");
   }
 
@@ -81,8 +144,13 @@ export default function HelpFinder({ primary = "office", onBack, say }) {
   }
 
   async function showDistrict() {
-    const res = await api.getHelpCenters(stateSlug, district);
-    setData({ shops: [], offices: res.centers, office_fallback: true, manual: true });
+    try {
+      const res = await api.getHelpCenters(stateSlug, district);
+      setData({ ...res, shops: [], offices: res.centers, office_fallback: true, manual: true });
+    } catch {
+      setError(t("farmer.help.searchFailed"));
+      setData({ shops: [], offices: [], office_fallback: true, manual: true });
+    }
     setStage("results");
   }
 
@@ -167,12 +235,19 @@ export default function HelpFinder({ primary = "office", onBack, say }) {
           <button type="button" className="fbtn fbtn--big" disabled={village.trim().length < 2} onClick={searchVillage}>
             🔍 {t("farmer.help.searchVillage")}
           </button>
+          <AlwaysHelp />
         </>
       )}
 
       {stage === "results" && data && (
         <>
-          {data.office_fallback && !data.manual && <p className="fhelp__note">{t("farmer.help.noShops")}</p>}
+          {savedAt && (
+            <p className="fhelp__note" role="status">
+              📴 {t("farmer.help.savedResults", { date: savedAt.slice(0, 10) })}
+            </p>
+          )}
+          {data.provider_error && <p className="fhelp__note">{t("farmer.help.shopSearchBusy")}</p>}
+          {data.office_fallback && !data.manual && !data.provider_error && <p className="fhelp__note">{t("farmer.help.noShops")}</p>}
           {(officeFirst ? ["offices", "shops"] : ["shops", "offices"]).map((group) =>
             group === "offices" ? (
               offices.length > 0 ? (
@@ -204,6 +279,7 @@ export default function HelpFinder({ primary = "office", onBack, say }) {
               </section>
             ) : null
           )}
+          <AlwaysHelp data={data} />
         </>
       )}
     </main>

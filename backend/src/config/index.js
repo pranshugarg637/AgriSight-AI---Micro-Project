@@ -23,6 +23,11 @@ const bool = (name, fallback) => {
   if (v === undefined) return fallback;
   return ["1", "true", "yes", "on"].includes(String(v).toLowerCase());
 };
+const cookieSecureMode = (v) => {
+  const s = String(v).toLowerCase();
+  if (s === "auto") return "auto";
+  return ["1", "true", "yes", "on"].includes(s);
+};
 const resolvePath = (p) => (path.isAbsolute(p) ? p : path.resolve(PROJECT_ROOT, p));
 
 const nodeEnv = env("NODE_ENV", "development");
@@ -70,6 +75,10 @@ export const config = {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),
+  // Dev only: also accept browser origins on private LAN addresses
+  // (http(s)://192.168.x.x:5173 etc.) so a phone on the same Wi-Fi can call the
+  // backend directly. Never enabled in production.
+  corsAllowLan: !isProduction && bool("CORS_ALLOW_LAN", true),
   requestTimeoutMs: int("ML_REQUEST_TIMEOUT_MS", 180000),
   trustProxy: env("TRUST_PROXY", "loopback"),
 
@@ -87,7 +96,11 @@ export const config = {
     accessTokenTtlSeconds: int("ACCESS_TOKEN_TTL_SECONDS", 900),
     refreshTokenTtlDays: int("REFRESH_TOKEN_TTL_DAYS", 7),
     refreshCookieName: env("REFRESH_COOKIE_NAME", "agrisight_rt"),
-    cookieSecure: bool("COOKIE_SECURE", true),
+    // "true" | "false" | "auto". auto = Secure only when the request arrived over
+    // HTTPS (directly or via a trusted proxy such as the Vite dev proxy or nginx).
+    // Lets the refresh cookie work on http://<LAN-IP> during phone testing while
+    // staying Secure over HTTPS. Production defaults to "true".
+    cookieSecure: cookieSecureMode(env("COOKIE_SECURE", isProduction ? "true" : "auto")),
     bcryptCost: int("BCRYPT_COST", 12),
     maxFailedLogins: int("AUTH_MAX_FAILED_LOGINS", 5),
     lockoutMinutes: int("AUTH_LOCKOUT_MINUTES", 15),
@@ -106,6 +119,11 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
 
+  outbound: {
+    // Optional HTTP(S) proxy for calls to weather/map providers (college/office networks).
+    proxyUrl: env("OUTBOUND_PROXY_URL", ""),
+  },
+
   storage: {
     imageDir: resolvePath(env("IMAGE_STORE_DIR", "backend/data/images")),
     imageRetentionDays: int("IMAGE_RETENTION_DAYS", 180),
@@ -120,18 +138,53 @@ export const config = {
   help: {
     shopProvider: env("SHOP_PROVIDER", "overpass"),
     overpassUrl: env("OVERPASS_URL", "https://overpass-api.de/api/interpreter"),
+    // Ordered failover list of free public Overpass servers (OSM wiki,
+    // "Public Overpass API instances"). OVERPASS_URL stays first if set.
+    overpassUrls: [
+      ...new Set(
+        [env("OVERPASS_URL", ""), ...env("OVERPASS_URLS", "https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter").split(",")]
+          .map((s) => s.trim())
+          .filter(Boolean)
+      ),
+    ],
     shopSearchRadiusM: int("SHOP_SEARCH_RADIUS_M", 15000),
+    // Progressive search: try these radii (metres) in order until shops are found.
+    shopSearchRadiiM: env("SHOP_SEARCH_RADII_M", "5000,15000,30000")
+      .split(",")
+      .map((s) => parseInt(s, 10))
+      .filter((n) => n > 0),
+    // Also match shops by name (krishi, kisan, khad, beej, seeds, agro ...). India
+    // rarely uses the shop=agrarian tag, so tags alone often find nothing.
+    shopNameSearch: bool("SHOP_NAME_SEARCH", true),
+    overpassServerTimeoutS: int("OVERPASS_SERVER_TIMEOUT_S", 25),
     shopCacheTtlSeconds: int("SHOP_CACHE_TTL_SECONDS", 24 * 3600),
     shopMaxResults: int("SHOP_MAX_RESULTS", 10),
-    providerTimeoutMs: int("SHOP_PROVIDER_TIMEOUT_MS", 15000),
+    providerTimeoutMs: int("SHOP_PROVIDER_TIMEOUT_MS", 30000),
     providerUserAgent: env("PROVIDER_USER_AGENT", "AgriSightAI/2.0 (college project; contact: set PROVIDER_USER_AGENT)"),
     googlePlacesApiKey: env("GOOGLE_PLACES_API_KEY", ""),
     helpCentersDir: resolvePath(env("HELP_CENTERS_DIR", "data/help_centers")),
+    // Always-available national fallback, shown when nothing else is found.
+    // Source: Kisan Call Centre, Ministry of Agriculture & Farmers Welfare
+    // (https://mkisan.gov.in/Home/AboutKCC): toll-free 1800-180-1551, 6 am-10 pm.
+    kisanCallCentre: {
+      phone: env("KISAN_CALL_CENTRE_PHONE", "1800-180-1551"),
+      hours: env("KISAN_CALL_CENTRE_HOURS", "6:00–22:00, all days"),
+      source_url: "https://mkisan.gov.in/Home/AboutKCC",
+    },
+    kvkFinderUrl: env("KVK_FINDER_URL", "https://kvk.icar.gov.in/"),
   },
 
   weather: {
     provider: env("WEATHER_PROVIDER", "open-meteo"),
+    // Ordered list: first = primary, the rest are automatic fallbacks.
+    providers: env("WEATHER_PROVIDERS", `${env("WEATHER_PROVIDER", "open-meteo")},met-norway`)
+      .split(",")
+      .map((s) => s.trim())
+      .filter((v, i, a) => v && a.indexOf(v) === i),
     openMeteoUrl: env("OPEN_METEO_URL", "https://api.open-meteo.com/v1/forecast"),
+    metNorwayUrl: env("MET_NORWAY_URL", "https://api.met.no/weatherapi/locationforecast/2.0/compact"),
+    // How long the last good forecast may be shown (marked "last updated …") when providers fail.
+    staleMaxSeconds: int("WEATHER_STALE_MAX_SECONDS", 48 * 3600),
     cacheTtlSeconds: int("WEATHER_CACHE_TTL_SECONDS", 3 * 3600),
     timeoutMs: int("WEATHER_TIMEOUT_MS", 15000),
     riskRulesDir: resolvePath(env("RISK_RULES_DIR", "knowledge_base/risk_rules")),

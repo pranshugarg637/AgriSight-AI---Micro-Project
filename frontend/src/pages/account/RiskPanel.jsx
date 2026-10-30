@@ -37,6 +37,34 @@ export default function RiskPanel({ plot }) {
         <div>
           <p className="muted">{risk.disclaimer}</p>
           {!risk.weather_available && <p role="alert">{t("risk.weatherDown")}</p>}
+          {risk.stale && risk.fetched_at && (
+            <p className="muted">{t("risk.stale", { time: new Date(risk.fetched_at).toLocaleString() })}</p>
+          )}
+          {risk.forecast_days?.length > 0 && (
+            <table className="table" aria-label={t("risk.forecast")}>
+              <caption className="muted">{t("risk.forecast")}</caption>
+              <thead>
+                <tr>
+                  <th>{t("risk.day")}</th>
+                  <th>{t("risk.temp")}</th>
+                  <th>{t("risk.humidity")}</th>
+                  <th>{t("risk.rain")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {risk.forecast_days.map((d) => (
+                  <tr key={d.date}>
+                    <td>{d.date}</td>
+                    <td>
+                      {d.temp_min_c ?? "–"}–{d.temp_max_c ?? "–"} °C
+                    </td>
+                    <td>{d.humidity_mean_pct ?? "–"}%</td>
+                    <td>{d.rain_mm ?? "–"} mm</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
           {risk.rules_available === 0 && <p>{t("risk.noRules")}</p>}
           {risk.results.map((r) => (
             <div key={r.rule_id} className="risk-rule">

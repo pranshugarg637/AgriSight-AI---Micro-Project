@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as api from "../../api/account";
 import SegmentationMetricsCard from "../../components/SegmentationMetricsCard";
+import ProviderHealthCard from "../../components/ProviderHealthCard";
 
 const pct = (x) => (x == null ? "—" : `${Math.round(x * 100)}%`);
 
@@ -145,6 +146,7 @@ export default function AdminMonitor() {
       </section>
 
       <SegmentationMetricsCard />
+      <ProviderHealthCard />
     </main>
   );
 }

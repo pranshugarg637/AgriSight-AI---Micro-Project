@@ -1,6 +1,7 @@
 import fetch from "node-fetch";
 import { config } from "../config/index.js";
 import { TtlCache } from "./geo.js";
+import { outboundFetch } from "./outbound.js";
 
 /**
  * Village/district name -> coordinates via OpenStreetMap Nominatim (for
@@ -27,17 +28,9 @@ export class NominatimGeocoder {
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     this.lastCall = Date.now();
     const url = `${this.baseUrl}?${new URLSearchParams({ q: query, format: "jsonv2", countrycodes: "in", limit: "5", addressdetails: "0" })}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-    try {
-      const res = await this.fetch(url, { headers: { "User-Agent": this.userAgent }, signal: controller.signal });
-      if (!res.ok) throw Object.assign(new Error(`geocoder ${res.status}`), { code: "PROVIDER_ERROR" });
-      const rows = await res.json();
-      const out = rows.map((r) => ({ name: r.display_name, lat: parseFloat(r.lat), lng: parseFloat(r.lon) }));
-      this.cache.set(key, out);
-      return out;
-    } finally {
-      clearTimeout(timer);
-    }
+    const rows = await outboundFetch(url, { headers: { "User-Agent": this.userAgent }, timeoutMs: this.timeoutMs, fetchImpl: this.fetch });
+    const out = (Array.isArray(rows) ? rows : []).map((r) => ({ name: r.display_name, lat: parseFloat(r.lat), lng: parseFloat(r.lon) }));
+    this.cache.set(key, out);
+    return out;
   }
 }
