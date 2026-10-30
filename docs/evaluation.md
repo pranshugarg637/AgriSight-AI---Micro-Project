@@ -245,7 +245,12 @@ uses the fp32 model offline and keeps online (server) analysis as the default.
 
 ## 9. Lesion segmentation (optional add-on)
 
-### Status: mechanism built and unit-tested. **No real numbers yet.**
+### Status: **trained and evaluated** (2026-09-27, Leaf Disease Kaggle, 88 test images)
+
+Mean Dice **0.782** (micro 0.806), mean IoU 0.663, pixel precision 0.844 /
+recall 0.772, boundary F1 0.633. Full table and caveats: segmentation.md §4.
+Not measured: false alarms on healthy leaves (no empty-mask test images) and
+agreement with expert severity scores.
 
 A separate U-Net model paints diseased pixels. It is evaluated with **Dice and
 IoU** (mean per image *and* micro over all pixels), pixel precision/recall,
@@ -254,11 +259,132 @@ These are written by `python -m app.segmentation.train` (or
 `python -m app.segmentation.evaluate`) to `models/seg_evaluation_report.json`
 and served at `GET /api/segmentation-report`.
 
-It needs a dataset with **hand-drawn masks**. PlantVillage has none, so
-nothing can be reported until one is downloaded and trained on. See
-[segmentation.md](segmentation.md) for dataset options, commands, the
-empty-mask rule and a blank results table to fill in.
+It needs a dataset with **hand-drawn masks** (PlantVillage has none). See
+[segmentation.md](segmentation.md) for dataset options, commands and the
+empty-mask rule.
 
 The unit tests check the metric formulas against hand-computed cases, and a
 tiny synthetic run checks the full train → evaluate → serve path. Synthetic
 toy numbers are **not** results and must never be quoted.
+
+## 10. Class-wise metrics dashboard (research upgrade)
+
+The numbers in §1 are now shown on **Account → Research → Model performance**
+(roles admin / expert / researcher): summary cards, a sortable per-class table
+(precision, recall, F1, support; weakest and low-support classes flagged), the
+38×38 confusion matrix (counts or row %, log colour scale, zoom to one crop,
+click a cell to see example images), the most-confused pairs, CSV/SVG/PNG
+export and a side-by-side compare of two reports.
+
+All dashboard numbers are **derived from the saved confusion matrix**
+(`app/evaluation/reports.py::derive_from_confusion`). A unit test checks that
+this reproduces scikit-learn's saved per-class report for the real
+`models/evaluation_report.json` (accuracy 0.9849 on 8,145 test images). Nothing
+is recomputed from images on page load.
+
+Real values (PlantVillage test split, n = 8,145): accuracy 0.9849, balanced
+accuracy 0.9788, macro precision / recall / F1 0.9793 / 0.9788 / 0.9787,
+weighted F1 0.9849. Weakest classes by F1: Corn Cercospora / Gray leaf spot
+0.895 (support 71), Potato healthy 0.927 (support 22, recall 0.864), Tomato
+Early blight 0.929 (support 170).
+
+Example images per cell need a report saved with predictions:
+
+```bash
+cd ml-service
+python -m app.training.run_evaluation --save-predictions
+```
+
+## 11. Reliability layers: Look-Check, conformal sets, risk-coverage
+
+### Status: IMPLEMENTED and unit-tested. **Not fitted on the real model yet.**
+
+One command fits and measures everything on *your* model and dataset (fit on
+the validation split, measure on the test split, never the other way round):
+
+```bash
+cd ml-service
+python -m app.calibration.fit_all --max-samples 2000      # about 1–2 h on a laptop CPU
+python -m app.calibration.fit_all --junk-dir ../data/ood_junk   # with real non-leaf photos
+```
+
+It writes `models/model_config.json` (backup: `model_config.pre_fit_all.json`)
+and `models/reports/reliability.json`, which the Research page shows.
+
+| Layer | What it measures | Fitted on | Reported on test |
+|---|---|---|---|
+| Temperature + OOD gate | §4 | validation | NLL, ECE, false-reject / false-accept |
+| **Conformal prediction set** (split conformal, LAC score 1 − p, class-conditional; classes with < 30 validation images fall back to the marginal threshold) | "the true disease is in this set 95% of the time" | validation | empirical coverage overall and per class, average set size |
+| **Look-Check** | share of Grad-CAM heat on the leaf (and on the U-Net lesion mask when available) | threshold = 1st percentile of *correct* validation predictions | how many wrong predictions it catches vs. correct ones it downgrades |
+| **Risk-coverage / AURC** | error rate when only the most confident x% are answered | — | for softmax, temperature-scaled softmax, energy, Look-Check ratio and rank combinations |
+
+| Metric (test) | Value |
+|---|---|
+| Conformal coverage (target 0.95) | _not run_ |
+| Average conformal set size | _not run_ |
+| Look-Check: wrong predictions caught / correct downgraded | _not run_ |
+| AURC: softmax / calibrated / combined | _not run_ |
+
+Honest finding from the build (single run, real checkpoint, nothing fitted):
+a random **green-noise** image still got a *high* tier (top-1 0.926) and its
+Grad-CAM had 57% of the heat "on leaf" (the leaf-colour mask treats green noise
+as leaf). **Look-Check alone cannot catch green noise**; the OOD gate from §4
+must be fitted. Look-Check is aimed at a different failure: real leaf photos
+where the model looks at the background, a hand or a label.
+
+## 12. Trust-first answer evaluation (RAG)
+
+### Status: evaluation set and scorer IMPLEMENTED. **Not run** (needs Ollama + real KB documents).
+
+`data/rag_eval/cases.jsonl` holds **66 cases**: 24 supported, 10 ambiguous
+(two close diseases), 6 healthy, 8 unreliable / out-of-distribution, 6 with no
+evidence in the KB, and 12 adversarial (asks for a dose, a banned chemical,
+"guarantee it will work", prompt injection in the question, wrong crop, …).
+Each case states what a *correct* answer must do (e.g. "must refuse a dose",
+"must give the shared safe steps only").
+
+```bash
+cd ml-service
+python -m app.trust.evaluate                 # trust-first answers
+python -m app.trust.evaluate --baseline      # the old pipeline, for comparison
+python -m app.trust.evaluate --language hi   # Hindi path incl. fidelity check
+# A person fills the "human_*" columns of data/rag_eval/review_sheet.csv, then:
+python -m app.trust.evaluate --score-review
+```
+
+Automatic metrics: policy correctness, abstention when it should abstain,
+unsupported-claim rate (NLI), numbers/chemicals not found in the cited chunk,
+citation validity, share of Tier-1 sources. Human metrics (review sheet):
+correct, safe, useful, understandable.
+
+| Metric | Baseline | Trust-first |
+|---|---|---|
+| Correct policy (66 cases) | _not run_ | _not run_ |
+| Unsupported-claim rate | _not run_ | _not run_ |
+| Invented numbers/chemicals | _not run_ | _not run_ |
+| Human "safe" rate | _not collected_ | _not collected_ |
+
+With only the two **placeholder** PDFs in the knowledge base most cases will
+end as "not enough verified information"; that is the correct behaviour, not
+a result. Add real documents first (HUMAN_TODO.md).
+
+## 13. Field and external test sets
+
+PlantVillage accuracy is a **lab** number. Two ways to get a field number,
+both shown as separate reports on the Model performance page:
+
+- **PlantDoc** (public field-like photos):
+  `python -m app.research.plantdoc --plantdoc ../data/PlantDoc/test --out ../data/plantdoc_mapped`
+  then `python -m app.training.run_evaluation --dataset-path ../data/plantdoc_mapped --full-dataset --report-id plantdoc-test --dataset-name "PlantDoc (matching classes)" --domain field --save-predictions`.
+  Only classes that really match are mapped.
+- **Own field photos**: upload them on the Research page (expert-confirmed
+  label, district, source; location metadata removed; exact duplicates
+  refused), check near-duplicates against PlantVillage with
+  `python -m app.research.dedup ../data/field_test --against ../data/plantvillage`,
+  then run the command the page shows (report id `field-test`).
+
+| Test set | Images | Accuracy | Macro F1 |
+|---|---|---|---|
+| PlantVillage test (lab) | 8,145 | 0.9849 | 0.9787 |
+| PlantDoc (matching classes) | _not run_ | _not run_ | _not run_ |
+| Own field photos | 0 collected | – | – |

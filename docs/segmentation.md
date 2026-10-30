@@ -147,20 +147,26 @@ Then restart the ML service. `GET /api/model-status` should show
 
 ## 4. Results
 
-*Fill this in after training, and copy the numbers from
-`models/seg_evaluation_report.json`. Do not round up or pick the best of
-several runs without saying so.*
+Real run, copied from `models/seg_evaluation_report.json` (evaluated
+2026-09-27, model version 1.0.0, threshold 0.5, 256×256). One run; nothing
+was picked from several runs.
 
 | Metric | Value |
 |---|---|
-| Dataset / subset | |
-| Test images | |
-| Dice (mean per image) | |
-| Dice (micro, all pixels) | |
-| IoU (mean per image) | |
-| Pixel precision / recall | |
-| Boundary F1 (2 px) | |
-| Dice: small / medium / large lesions | |
+| Dataset / subset | Leaf Disease Kaggle (test split) |
+| Test images | 88 |
+| Dice (mean per image) | 0.782 |
+| Dice (micro, all pixels) | 0.806 |
+| IoU (mean per image) | 0.663 (micro 0.675) |
+| Pixel precision / recall | 0.844 / 0.772 |
+| Boundary F1 (2 px) | 0.633 |
+| Dice: small / medium / large lesions | 0.724 (n=18) / 0.797 (n=45) / 0.796 (n=25) |
+| Dice spread | min 0.218 · median 0.833 · max 0.950 |
+
+Caveats: 88 test images is small; the dataset is one source with simple
+backgrounds; there were no empty-mask test images, so false alarms on healthy
+leaves are **not** measured here. The severity % shown to farmers has not
+been checked against expert severity scores.
 
 ## How severity is computed, and its limits
 
@@ -201,5 +207,5 @@ Limits, which the UI also states:
 - Farmer Mode: one line, "About 18% of the leaf looks affected (moderate)",
   and a "Show affected area" button. It is **not spoken**, because Farmer
   Mode audio uses pre-recorded clips and cannot say arbitrary numbers.
-- Admin monitoring page: a "Lesion segmentation (test set)" card, or
-  "Not trained yet".
+- Admin monitoring page: a "Lesion segmentation (test set)" card (it says
+  "Not trained yet" only on a machine without `models/lesion_seg_model.pt`).

@@ -7,6 +7,17 @@
 > [docs/v2-plan.md](docs/v2-plan.md), [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md)
 > and — before any real use — [docs/HUMAN_TODO.md](docs/HUMAN_TODO.md).
 
+> **Research upgrade (October 2026)** — phone-ready Farmer Mode (HTTPS dev
+> server, same-origin API, camera fallbacks, free weather with fallback,
+> better shop search, helpline always shown), a **Model performance**
+> dashboard (class-wise precision / recall / F1 / support + confusion matrix),
+> **trust-first answers** (the diagnosis decides what may be said; every claim
+> cites and is checked against evidence), Look-Check, conformal prediction
+> sets and research modules. What works, what was measured and what is
+> BLOCKED: [docs/PROGRESS.md](docs/PROGRESS.md). Phone steps:
+> [docs/PHONE_TESTING.md](docs/PHONE_TESTING.md). Your to-do list in easy
+> steps: [docs/HUMAN_TODO.md](docs/HUMAN_TODO.md) Part 0.
+
 A confidence-aware plant disease diagnosis system that pairs a specialized
 computer-vision model with Grad-CAM explainability and retrieval-augmented,
 evidence-grounded recommendations -- built as a college decision-support
@@ -94,7 +105,12 @@ scripts/            Utility scripts
 | `docs/segmentation.md` | Optional lesion segmentation: Dice/IoU, masked datasets, severity estimate |
 | `docs/rag.md`, `docs/knowledge-base-guide.md` | Retrieval, safety rule, adding real documents |
 | `docs/privacy.md`, `docs/model-card.md` | Data handling, security, model limits |
-| `docs/HUMAN_TODO.md` | Content, reviews and keys only a person can supply |
+| `docs/HUMAN_TODO.md` | Content, reviews and keys only a person can supply (Part 0 = easy steps) |
+| `docs/PROGRESS.md` | Status of every feature (IMPLEMENTED / TRAINED / VALIDATED / BLOCKED), test counts |
+| `docs/PHONE_TESTING.md` | Testing on a real phone from a Windows laptop |
+| `docs/RESEARCH_METHODOLOGY.md` | Trust-first answers, Look-Check, conformal sets, research modules, threats to validity |
+| `docs/RESEARCH_UPGRADE_AUDIT.md` | What was broken, root cause in the code, what changed |
+| `docs/UI_PRESERVATION_REPORT.md` | How the existing UI was kept |
 
 ## Quick start
 
@@ -129,6 +145,7 @@ npm run dev
 ```
 
 Then open the frontend URL Vite prints (typically http://localhost:5173).
+To use it on a phone, see [docs/PHONE_TESTING.md](docs/PHONE_TESTING.md).
 
 ## Configuration
 
@@ -144,15 +161,14 @@ Notably:
 ## Testing
 
 ```bash
-# ML service (42+ tests: dataset, model factory, Grad-CAM, confidence logic,
-# image validation, PDF ingestion, RAG retrieval, API contract)
+# ML service (184 tests + 1 skipped: model, Grad-CAM, confidence, RAG,
+# trust-first answers, conformal, Look-Check, research modules, API contract)
 cd tests/ml-service && pytest -v
 
-# Backend (proxying, upload validation, error handling)
+# Backend (87 tests: auth, farmer/account/research routes, providers, trust feedback)
 cd backend && npm test
 
-# Frontend (upload flow, loading state, result rendering, low-confidence
-# state, source rendering)
+# Frontend (115 tests: upload flow, farmer fixes, model performance, ...)
 cd frontend && npm test
 ```
 
@@ -175,6 +191,9 @@ methodology, and the Power BI data export.
   lighting. Real-world field photos (cluttered backgrounds, variable
   lighting, phone-camera artifacts) will likely see lower accuracy. This is
   surfaced to the user in every response, not just in this document.
+- **Reliability layers are not fitted yet.** Until `python -m app.calibration.fit_all`
+  is run on the dataset machine, a random green image can still get a
+  "high confidence" label (docs/evaluation.md §4, §11).
 - **The knowledge base ships with two illustrative placeholder PDFs**, not a
   production-ready agricultural knowledge base. Replace
   `knowledge_base/documents/` with real ICAR/FAO/university extension
@@ -190,13 +209,12 @@ methodology, and the Power BI data export.
 ## Future work (explicitly out of scope for this MVP)
 
 - Multi-agent orchestration frameworks (e.g. LangGraph)
-- Live weather API integration
 - Real-time streaming infrastructure
 - A production RAG-evaluation platform (RAGAS or similar)
-- Mobile application
+- Native mobile application (the web app works on phones; see docs/PHONE_TESTING.md)
 - Additional crop/disease coverage beyond PlantVillage's classes
-- A larger, field-collected (non-lab) test set for real-world accuracy
-  measurement
+- Collecting the field test set (the upload and evaluation path exists:
+  docs/evaluation.md §13)
 
 ## Team structure
 

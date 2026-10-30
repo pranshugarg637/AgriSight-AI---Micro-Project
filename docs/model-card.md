@@ -11,6 +11,8 @@
 | Training history (from `models/training_metrics.json`) | 1 head epoch + 1 fine-tuning epoch recorded (early stopping) |
 | Calibration | Temperature scaling — **mechanism ready, not yet fitted** (`python -m app.calibration.fit`) |
 | OOD gate | leaf-colour ratio + energy score — **thresholds not yet fitted** |
+| Conformal sets | Split conformal, target 95% — **implemented, not yet fitted** (`python -m app.calibration.fit_all`) |
+| Look-Check | Share of Grad-CAM heat on the leaf / lesion — **implemented, threshold not yet fitted**; cannot catch green noise (evaluation.md §11) |
 
 ## Data
 
@@ -28,6 +30,9 @@ leaves, plain backgrounds, controlled light. Class sizes range from 152
 | Weighted precision | 0.9851 |
 | Weighted recall | 0.9849 |
 | Weighted F1 | 0.9849 |
+| Balanced accuracy | 0.9788 |
+| Macro precision / recall / F1 | 0.9793 / 0.9788 / 0.9787 |
+| Weakest class (F1) | Corn Cercospora / Gray leaf spot 0.895 (support 71) |
 
 Per-class precision/recall/F1 and the confusion matrix are in the same file.
 The v2 build verified that the test split can be reconstructed exactly
@@ -36,7 +41,9 @@ The v2 build verified that the test split can be reconstructed exactly
 **Not measured yet:** calibration error (ECE), OOD false-accept /
 false-reject rates, robustness under blur/low light/compression/rotation/
 occlusion (`python -m app.evaluation.robustness`), accuracy on real field
-photos, accuracy against expert labels. None of these are claimed.
+photos (PlantDoc or own field set, evaluation.md §13), accuracy against
+expert labels, conformal coverage and risk-coverage (§11). None of these are
+claimed. All per-class numbers can be browsed on Account → Research.
 
 ## Intended use
 
@@ -70,6 +77,12 @@ Always paired with "confirm at the agriculture office".
    help only where cited question sets exist.
 6. **Healthy classes** are only "healthy relative to the diseases in the
    dataset", not a general plant-health certificate.
+7. **Written advice depends on the knowledge base.** Trust-first mode only
+   lets the LLM state claims that cite a retrieved chunk, and checks each
+   claim with NLI; with the current placeholder PDFs most answers will say
+   "not enough verified information". NLI can still miss a subtly wrong
+   claim, and the source tiers are assigned from publisher metadata, not by
+   reading the document.
 
 ## Ethical considerations
 
@@ -89,15 +102,14 @@ offices, and keeps a dataset disclaimer on every response.
 | Output | Per-pixel lesion probability → mask at threshold `SEG_THRESHOLD` (0.5) |
 | Loss | 0.5 × BCE + 0.5 × soft Dice |
 | Training | Frozen encoder, then full fine-tune at LR/10; early stopping on validation Dice |
-| Status | **Not trained yet.** No metrics exist. See `docs/segmentation.md`. |
+| Status | **Trained** (2026-09-27) on Leaf Disease Kaggle. Test (n = 88): mean Dice 0.782, micro Dice 0.806, mean IoU 0.663, pixel precision 0.844 / recall 0.772. Small test set; healthy-leaf false alarms not measured. See `docs/segmentation.md` §4. |
 
 **Data:** whatever masked dataset is used (for example PlantSeg or the Kaggle
 leaf-disease segmentation set). Record its name with `--dataset-name`; it is
 saved in the config and in every report.
 
-**Metrics:** fill in from `models/seg_evaluation_report.json` after training
-(Dice and IoU, mean and micro; precision; recall; boundary F1; Dice by lesion
-size).
+**Metrics:** from `models/seg_evaluation_report.json` — full table in
+`docs/segmentation.md` §4.
 
 **Intended use:** a visual aid showing *where* the damage is, plus a rough
 severity estimate. It only runs after a high-confidence, non-healthy

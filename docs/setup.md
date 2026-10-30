@@ -241,8 +241,11 @@ npm run dev
 Visit the URL Vite prints (typically http://localhost:5173).
 
 - **Farmer Mode** (no login): landing → "I'm a farmer". The camera needs
-  `localhost` or HTTPS (browsers block `getUserMedia` on plain http from other
-  hosts); on a phone in the same Wi-Fi, use the gallery button or serve over HTTPS.
+  `localhost` or HTTPS (browsers block the camera and location on plain http
+  from other hosts). To test on a phone, follow **docs/PHONE_TESTING.md**
+  (short version: in `frontend/.env` set `DEV_HTTPS=1`, keep
+  `VITE_BACKEND_URL` empty, run `npm run dev`, open
+  `https://<laptop-ip>:5173/check` on the phone).
 - **Account Mode**: landing → "Sign in / Register", or use the seeded demo accounts.
 
 ### Optional v2 extras (run on the machine that has the dataset and model)
@@ -250,12 +253,25 @@ Visit the URL Vite prints (typically http://localhost:5173).
 ```bash
 cd ml-service
 python -m app.calibration.fit                 # temperature scaling + OOD thresholds (docs/evaluation.md §4)
+python -m app.calibration.fit_all --max-samples 2000   # all reliability layers in one go (§11; includes the line above)
+python -m app.training.run_evaluation --save-predictions # example images per confusion-matrix cell (§10)
 python -m app.evaluation.robustness           # robustness table (§7)
 python -m app.rag.coverage                    # which classes have evidence
 pip install onnx onnxruntime
 python -m app.export.onnx_export              # browser model for offline Farmer Mode (§8)
 cd .. && python scripts/generate_audio.py --only-changed   # re-make audio after editing scripts
 ```
+
+### Before first use after the research upgrade (once)
+
+```bash
+cd backend && npm run migrate        # new tables/columns: answer_feedback, scans.severity_percent, scans.trust_level
+npm run smoke-providers              # checks weather, shops and geocoding from YOUR network, with reason codes
+```
+
+Edit `.env`: put your e-mail in `PROVIDER_USER_AGENT` (free map and weather
+services block the placeholder). All other new variables have working
+defaults; they are listed with comments in `.env.example`.
 
 ## 5b. Docker Compose (alternative to steps 3–5)
 
@@ -298,6 +314,10 @@ cd frontend
 npm test
 npm run lint
 ```
+
+Counts at the end of the research upgrade (container run, 2026-10-30):
+backend 87 passed, frontend 115 passed, ML service 184 passed + 1 skipped.
+Before the upgrade: 70 / 94 / 146 + 1 skipped.
 
 ## Troubleshooting
 

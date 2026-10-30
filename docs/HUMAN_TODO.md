@@ -1,8 +1,164 @@
-# HUMAN_TODO — things only a person can supply
+# HUMAN_TODO — things only a person can do
 
 Everything below has a working *mechanism* in the code; what is missing is
-real-world content, review or credentials. Items are grouped by step. Each
-one says exactly what to do. Nothing here was invented to fill the gap.
+real-world content, review, a real phone, or a run on the machine that has
+the dataset. Nothing here was invented to fill the gap.
+
+**Start with Part 0** (the research upgrade, October 2026). It is written as
+easy steps for Windows. "Open a terminal" means: press the Windows key, type
+`cmd`, press Enter. The project folder is `D:\MicroProject`.
+
+## Part 0 — Research upgrade: do these in order
+
+### 0.1 First run after the upgrade (10 minutes) — needed for everything else
+
+1. Open a terminal and type:
+   ```
+   cd /d D:\MicroProject\backend
+   npm install
+   npm run migrate
+   ```
+   `migrate` adds the new feedback table and two scan columns. It does not
+   delete anything.
+2. Open `D:\MicroProject\.env` in Notepad. Change the line
+   `PROVIDER_USER_AGENT=...you@example.com...` so it has **your** e-mail.
+   Save. (Free map and weather services block the placeholder.)
+3. Still in the backend folder, type:
+   ```
+   npm run smoke-providers
+   ```
+   Each line says `OK` or the reason it failed (`dns`, `timeout`, `http_429`…).
+   Write the result in `docs/PROGRESS.md` → "Provider check". If something
+   fails on college Wi-Fi, try a phone hotspot.
+
+### 0.2 Test on a real phone (30 minutes) — not done yet
+
+Follow `docs/PHONE_TESTING.md` step by step, and write the table in Part D
+into `docs/PROGRESS.md`. This is the only way to know the camera fixes work.
+
+### 0.3 Fit the reliability layers on your model (1–2 hours, mostly waiting) — BLOCKING for any real farmer use
+
+Without this, a random green image still gets a "high confidence" disease.
+1. Open a terminal:
+   ```
+   cd /d D:\MicroProject\ml-service
+   venv\Scripts\activate
+   python -m app.calibration.fit_all --max-samples 2000
+   ```
+2. Leave it running. When it finishes it prints a summary and writes
+   `models\reports\reliability.json`. Your old settings are backed up as
+   `models\model_config.pre_fit_all.json`.
+3. Restart the ML service. Open the app → **Account → Research**: the
+   "Reliability" card now shows the real numbers.
+4. Copy the printed numbers into `docs/evaluation.md` §4 and §11 (replace
+   `_not run_`). If a number is bad, write it anyway.
+5. (Better) Take 100–300 photos of things that are **not** leaves (hands,
+   soil, walls, sky, paper, other plants), put them in
+   `D:\MicroProject\data\ood_junk\`, and run it again with them:
+   `python -m app.calibration.fit_all --max-samples 2000 --junk-dir ..\data\ood_junk`
+
+### 0.4 Example images in the confusion matrix (20 minutes)
+
+```
+cd /d D:\MicroProject\ml-service
+venv\Scripts\activate
+python -m app.training.run_evaluation --save-predictions
+```
+Now clicking a cell on the Research page shows example photos.
+
+### 0.5 Real knowledge-base documents (a few hours) — needed for useful answers
+
+The trust-first answers only say what a real document says. With the two
+placeholder PDFs most answers will be "not enough verified information".
+1. Download official PDFs (ICAR institutes, state agricultural universities,
+   state agriculture departments, then foreign extension services). See
+   `docs/knowledge-base-guide.md`.
+2. Put each PDF in `knowledge_base\documents\` with a `.meta.json` file next to
+   it giving `organization`, `publisher`, `country`, `url`. The **source tier**
+   (1 = Indian authority, 2 = foreign extension, 3 = other) is decided from
+   these fields — check that each new document gets the tier you expect on
+   the Sources list.
+3. Delete the two placeholder PDFs, then run `python -m app.rag.ingest` and
+   `python -m app.rag.coverage`.
+
+### 0.6 Run the answer evaluation (1 hour + human review)
+
+Needs Ollama running (`ollama serve`) and 0.5 done.
+```
+cd /d D:\MicroProject\ml-service
+venv\Scripts\activate
+python -m app.trust.evaluate --baseline
+python -m app.trust.evaluate
+```
+Then open `data\rag_eval\review_sheet.csv` in Excel. For each row fill the
+`human_*` columns (correct / safe / useful / understandable: yes or no). Best
+done by an agronomist. Save as CSV, then run
+`python -m app.trust.evaluate --score-review` and copy the table into
+`docs/evaluation.md` §12.
+
+### 0.7 Hindi review (a native speaker, 2–4 hours)
+
+```
+cd /d D:\MicroProject
+python scripts\hindi_review.py export
+```
+Open `data\hindi_review.csv` in Excel. The reviewer only types in the
+`corrected_hindi` column where the Hindi is wrong or unnatural (624 rows; most
+are fine). Save as CSV (UTF-8), then:
+```
+python scripts\hindi_review.py import data\hindi_review.csv --reviewer "Reviewer Name"
+python scripts\generate_audio.py --only-changed
+```
+
+### 0.8 Help centres for your district (1 hour)
+
+The Kisan Call Centre (1800-180-1551) and the KVK finder link are now shown
+on every help screen, so the farmer is never left with nothing. To also show
+the nearest KVK / agriculture office:
+1. Open `data\help_centers\kvk_template.csv` in Excel. **Delete the EXAMPLE
+   row.**
+2. Add one row per office, copied from the official page
+   (https://kvk.icar.gov.in/ or the state agriculture department). Fill
+   `source_url` with the exact page and `verified_on` with today's date
+   (YYYY-MM-DD). Add `lat`/`lng` if the page gives them.
+3. Save as CSV, then:
+   ```
+   cd /d D:\MicroProject\backend
+   npm run import-help-centers -- ..\data\help_centers\kvk_template.csv --dry-run
+   npm run import-help-centers -- ..\data\help_centers\kvk_template.csv
+   ```
+   The dry run lists rows that would be rejected and why.
+
+### 0.9 Field test set — real accuracy on farm photos (ongoing)
+
+1. Log in as a researcher, expert or admin (demo: `demo-researcher@agrisight.local`
+   after `npm run seed`) → **Account → Research** → "Field test set".
+2. Upload real farm photos **only when an expert has confirmed the disease**.
+   Aim for 20+ per disease you want to report on.
+3. Check that none are copies of PlantVillage images:
+   `python -m app.research.dedup ..\data\field_test --against ..\data\plantvillage`
+4. Run the command the card shows. A new report "field-test" appears on the
+   Model performance page. Report that number next to the lab number.
+Optional: do the same with the public PlantDoc test set (evaluation.md §13).
+
+### 0.10 Research models that are BLOCKED by missing data
+
+These are coded and tested but **must not be trained on invented data**. Each
+script refuses to run and prints exactly what it needs:
+
+| Task | Needs | Command once you have it |
+|---|---|---|
+| AgriFusion-R (photo + symptoms + weather + stage) | 500+ expert-verified cases in `data/multimodal/manifest.jsonl` | `python -m app.research.train_fusion` |
+| Disease progression | 50+ plots with 4+ scans each — collect via Account Mode, then `npm run export-series` | `python -m app.research.temporal` |
+| Outbreak forecasting | 300+ historical observations (date, district, crop, present yes/no) in `data/outbreak/observations.csv` | `python -m app.research.outbreak` |
+| Mixed infections (multi-label) | 300+ expert multi-label annotations in `data/multilabel/annotations.jsonl` | `python -m app.research.multilabel` |
+| Active learning experiment | Expert labels on queued scans (`npm run export-reviewed`) | see `docs/RESEARCH_METHODOLOGY.md` §5 |
+| Deep ensemble | Only CPU time (several hours) | `python -m app.research.ensemble --members 3` |
+
+### 0.11 Tune the automatic photo capture (optional)
+
+See `docs/PHONE_TESTING.md` Part E (`?debug=1`, record, download). Send the
+file to whoever maintains the code; thresholds are not changed automatically.
 
 ## Deployment (verify once)
 
@@ -64,15 +220,14 @@ one says exactly what to do. Nothing here was invented to fill the gap.
   from official directories (ICAR/ATARI KVK list, state agriculture
   department district offices), each with `source_url` and `verified_on`.
   Add `lat`/`lng` where the directory provides them so "nearest office" works.
-- [ ] Optionally add a verified national helpline as a `type: "helpline"`
-  entry (with its official source page) — not hard-coded because it could
-  not be verified during the build.
+- [x] National helpline: the Kisan Call Centre (1800-180-1551, 6:00–22:00,
+  source mkisan.gov.in) is now always shown (`KISAN_CALL_CENTRE_*` in `.env`).
+  Re-check the number on the official page before a public pilot.
 - [ ] Set `PROVIDER_USER_AGENT` to include a real contact e-mail (OSM usage
   policy) before any public deployment; for heavy use, run your own
   Overpass/Nominatim instance or switch to `SHOP_PROVIDER=google` with a key.
-- [ ] Live Overpass/Nominatim calls were **not** verified from the build
-  environment (no network); test once on a connected machine:
-  `curl "http://localhost:5000/api/farmer/shops?lat=26.85&lng=80.95"`.
+- [ ] Live Overpass/Nominatim/weather calls were **not** verified from the build
+  environment (no network); run `npm run smoke-providers` (Part 0.1).
 
 ## Step 5 — Diagnosis quality
 
@@ -137,13 +292,11 @@ one says exactly what to do. Nothing here was invented to fill the gap.
 
 ## Lesion segmentation add-on (optional)
 
-- [ ] **Download a dataset with hand-drawn lesion masks** (PlantVillage has
-  none). Options, and their licence caveats, are in `docs/segmentation.md`.
-  Then run `python -m app.segmentation.prepare --images ... --masks ...`.
-- [ ] **Train the segmentation model:** `cd ml-service && python -m app.segmentation.train --dataset-name "<name>"`,
-  restart the ML service, and check `GET /api/model-status` → `seg_model_loaded: true`.
-- [ ] Copy the real test numbers from `models/seg_evaluation_report.json` into
-  the results table in `docs/segmentation.md` and into the model card.
+- [x] Segmentation model trained (Leaf Disease Kaggle, 2026-09-27; test mean
+  Dice 0.782 on 88 images) and the numbers copied into `docs/segmentation.md`
+  §4 and the model card.
+- [ ] Measure false alarms on **healthy** leaves (the test set had no empty
+  masks) and compare severity % with an expert's severity score on ~30 photos.
 - [ ] Ask an agronomist whether the mild/moderate/severe cut-offs (10 % / 25 %)
   make sense for your crops, and change `SEG_SEVERITY_*` in `.env` if not.
 - [ ] Native-speaker review of the new Hindi strings (`segmentation.*`,

@@ -314,6 +314,68 @@ model is trained (`python -m app.segmentation.train`).
 Returns `models/seg_training_metrics.json` (per-epoch train/val loss, val
 Dice, val IoU for both phases). `404` until trained.
 
+## Research-upgrade endpoints (October 2026)
+
+All of these are additive; no existing field or route changed meaning.
+Outbound failures always carry a `reason`: `timeout`, `dns`, `network`,
+`proxy`, `http_<status>` (e.g. `http_429`) or `bad_response`.
+
+### Farmer Mode (guest, no login)
+
+| Method + path | What it does |
+|---|---|
+| `GET /api/farmer/weather?lat=&lng=` or `?place=Barabanki&days=7` | 1–7 day forecast. Providers tried in order (`WEATHER_PROVIDERS`, default Open-Meteo → MET Norway). If all fail, the last good copy up to `WEATHER_STALE_MAX_SECONDS` old is returned with `stale: true`. |
+| `POST /api/farmer/followup` | `{question, candidates:[{class_key, probability}]}` → a trust-first answer to a follow-up question (same evidence and diagnosis gates as the main answer). Rate-limited like predict. |
+| `POST /api/farmer/feedback` | `{kind: helped|not_helped|wrong_disease, class_key?, trust_level?}` → `204`. Anonymous: no scan id, image or location is stored. |
+| `GET /api/farmer/shops`, `GET /api/farmer/help-centers` | Unchanged inputs. Responses now **always** include `kisan_call_centre {phone, hours, source_url}` and `kvk_finder_url`, so the farmer never gets an empty screen. Shop search widens through `SHOP_SEARCH_RADII_M` and errors carry `reason`. |
+
+Weather response:
+
+```json
+{ "available": true, "place": {"lat": 26.93, "lng": 81.19},
+  "source": "open-meteo", "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
+  "fetched_at": "2026-10-30T09:12:00Z", "stale": false, "reason": null,
+  "timezone": "Asia/Kolkata",
+  "days": [{"date": "2026-10-30", "temp_min_c": 18.1, "temp_max_c": 30.4, "humidity_mean_pct": 61, "rain_mm": 0, "hours": 24}],
+  "note": "Weather forecast only. ..." }
+```
+
+### Account Mode (`/api/v2`, Bearer token)
+
+| Method + path | What it does |
+|---|---|
+| `GET /api/v2/risk?...` | Unchanged inputs; adds `forecast_days`, `fetched_at`, `stale`, `reason`. |
+| `POST /api/v2/scans/:id/feedback` | `{kind}`; owner only (others get 404). `wrong_disease` marks the scan **disputed**, so it reaches the expert review queue. |
+| `POST /api/v2/followup` | Same as the farmer follow-up, for logged-in users. |
+| `GET /api/v2/admin/providers` (admin) — alias `GET /api/health/providers` | Live check of weather, Overpass, Nominatim and ML: `ok`, `latency_ms`, `reason`, plus a warning while `PROVIDER_USER_AGENT` is still the placeholder. |
+| `GET /api/v2/admin/metrics` | Adds `answer_feedback` counts by kind. |
+
+### Research (`/api/research`, roles `admin`, `expert`, `researcher`)
+
+| Method + path | What it does |
+|---|---|
+| `GET /model-performance` | List of saved evaluation reports (`plantvillage-test`, and e.g. `plantdoc-test`, `field-test` once run). |
+| `GET /model-performance/:reportId` | Accuracy, macro/weighted P/R/F1, per-class precision/recall/F1/support, confusion matrix, top confused pairs (with whether a symptom-question set exists), all derived from the confusion matrix. |
+| `GET /model-performance/:reportId/samples?true=&pred=` | Example image ids for one confusion-matrix cell (only when the report was saved with `--save-predictions`). |
+| `GET /reliability` | `models/reports/reliability.json` from `fit_all`: calibration, conformal coverage, Look-Check threshold, risk-coverage / AURC. `404` until fitted. |
+| `POST /field-photos` (multipart) | `file` + `class_key`, `district`, `source`, `verified_by`, `notes?` → saved under `FIELD_TEST_DIR/<class_key>/` with location metadata stripped and a row in `manifest.csv`. Exact duplicates → `409`. |
+| `GET /field-photos/summary` | `{total, by_class, evaluate_with}`. |
+
+### ML service additions (internal; called by the backend with `ML_INTERNAL_TOKEN`)
+
+`POST /api/followup`, `GET /api/research/reports`, `GET /api/research/reports/{id}`,
+`GET /api/research/reports/{id}/samples`, `GET /api/research/reliability`.
+
+New optional fields on every predict response:
+
+| Field | Meaning |
+|---|---|
+| `trust` | `{level: verified | partly_verified | not_enough_evidence, mode: full | shared_only | none | healthy, evidence_strength: strong | weak | none, kept_claims, removed_claims[], nli_checked, sources_differ, why[], source_tiers, verified_sources, claims[]}` |
+| `sources[].tier`, `tier_label` | 1 = Indian authority (ICAR, state agri university, govt), 2 = foreign extension service, 3 = unrated |
+| `translation_fidelity` | `passed`, `failed_fidelity` (Hindi answer dropped, English kept) or `not_checked` |
+| `conformal_set`, `conformal_coverage` | Set of classes that contains the true one ~95% of the time (only after `fit_all`) |
+| `look_check` | `{on_leaf_ratio, on_lesion_ratio, fitted, on_leaf_threshold, on_lesion_threshold, downgraded, reason}` — share of Grad-CAM heat that falls on the leaf / lesion; only downgrades confidence once `fitted` |
+
 ## Error format
 
 All errors follow the same shape:
