@@ -49,7 +49,8 @@
     "registered": "Done. You can now sign in.",
     "passwordHint": "At least {{min}} characters.",
     "passwordTooShort": "Password must be at least {{min}} characters.",
-    "forbidden": "You do not have permission to view this page."
+    "forbidden": "You do not have permission to view this page.",
+    "serverDown": "Could not reach the app server, so the password was not checked. Make sure the backend window is running (npm run dev in the backend folder), then try again."
   },
   "nav": {
     "account": "Account navigation",

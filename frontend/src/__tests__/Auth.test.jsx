@@ -71,6 +71,21 @@ describe("landing + auth", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/Invalid email or password/i);
   });
 
+  it("does not call an unreachable server a wrong password", async () => {
+    for (const fail of [() => Promise.reject(new TypeError("Failed to fetch")), () => Promise.resolve(jsonResponse(502, { error: "bad_gateway" }))]) {
+      vi.spyOn(global, "fetch").mockImplementation(fail);
+      const { unmount } = renderApp("/login");
+      fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: "a@b.com" } });
+      fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: "long-enough-pass" } });
+      fireEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(/Could not reach the app server/i);
+      expect(alert).not.toHaveTextContent(/Invalid email or password/i);
+      unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
   it("register validates password length client-side", () => {
     renderApp("/register");
     fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: "a@b.com" } });

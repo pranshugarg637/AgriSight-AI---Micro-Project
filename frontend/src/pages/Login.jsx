@@ -25,7 +25,9 @@ export default function Login() {
       if (user?.preferred_language) await changeLanguage(user.preferred_language);
       navigate(location.state?.from || "/account", { replace: true });
     } catch (err) {
-      setError(err.status === 429 ? t("auth.rateLimited") : t("auth.invalidCredentials"));
+      // Only a 401 means a wrong e-mail or password. Anything else (backend not
+      // running, proxy error, server error) must not be shown as a wrong password.
+      setError(err.status === 401 ? t("auth.invalidCredentials") : err.status === 429 ? t("auth.rateLimited") : t("auth.serverDown"));
     } finally {
       setBusy(false);
     }
