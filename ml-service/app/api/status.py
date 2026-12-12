@@ -56,6 +56,7 @@ async def model_status():
         seg_model_loaded=seg["seg_model_loaded"],
         seg_model_error=seg["seg_model_error"],
         seg_model_version=seg["seg_model_version"],
+        seg_model_architecture=seg.get("seg_model_architecture"),
     )
 
 

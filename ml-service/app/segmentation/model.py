@@ -8,6 +8,10 @@ strides /16, /8, /4 and /2, then a final up-sample to full resolution and a
 
 Output shape: (B, 1, H, W) -- same H, W as the input. Apply sigmoid for
 per-pixel lesion probability.
+
+This file also holds the architecture factory (`build_seg_model`,
+`build_seg_model_from_config`). The attention ResNet U-Net lives in
+attention_resunet.py and is selected with arch="attn_resunet".
 """
 from __future__ import annotations
 
@@ -91,8 +95,64 @@ class LesionUNet(nn.Module):
         return self.head(x)
 
 
-def build_seg_model(pretrained_encoder: bool = True, freeze_encoder: bool = False) -> LesionUNet:
-    model = LesionUNet(pretrained_encoder=pretrained_encoder)
+# --- Architecture factory ---------------------------------------------------------
+
+ARCH_UNET_MOBILENETV2 = "unet_mobilenetv2"   # the original model above
+ARCH_ATTN_RESUNET = "attn_resunet"           # attention ResNet U-Net (attention_resunet.py)
+SUPPORTED_ARCHS = (ARCH_UNET_MOBILENETV2, ARCH_ATTN_RESUNET)
+
+# Constructor arguments of AttentionResUNet that are saved in lesion_seg_config.json
+ATTN_ARCH_KWARGS = (
+    "encoder", "decoder_channels", "use_attention_gates", "use_channel_attention", "use_spatial_attention",
+    "use_aspp", "aspp_rates", "aspp_out_channels", "aspp_dropout", "decoder_dropout", "head_dropout",
+    "ca_reduction",
+)
+
+
+def build_seg_model(arch: str = ARCH_UNET_MOBILENETV2, pretrained_encoder: bool = True,
+                    freeze_encoder: bool = False, **arch_kwargs) -> nn.Module:
+    """
+    arch="unet_mobilenetv2" -> LesionUNet (original; takes no extra kwargs)
+    arch="attn_resunet"     -> AttentionResUNet(**arch_kwargs)
+    """
+    if arch == ARCH_UNET_MOBILENETV2:
+        unknown = {k: v for k, v in arch_kwargs.items() if v is not None}
+        if unknown:
+            raise ValueError(f"{arch} takes no extra arguments, got {sorted(unknown)}")
+        model = LesionUNet(pretrained_encoder=pretrained_encoder)
+    elif arch == ARCH_ATTN_RESUNET:
+        from app.segmentation.attention_resunet import AttentionResUNet  # local import: avoids a cycle
+
+        bad = set(arch_kwargs) - set(ATTN_ARCH_KWARGS)
+        if bad:
+            raise ValueError(f"Unknown {arch} arguments: {sorted(bad)}")
+        model = AttentionResUNet(pretrained_encoder=pretrained_encoder, **arch_kwargs)
+    else:
+        raise ValueError(f"Unknown segmentation architecture {arch!r}. Choose one of {SUPPORTED_ARCHS}.")
     if freeze_encoder:
         model.set_encoder_trainable(False)
     return model
+
+
+def arch_from_config(config: dict) -> str:
+    """Configs written before the attention model existed have no `architecture_variant` -> original U-Net."""
+    return config.get("architecture_variant") or ARCH_UNET_MOBILENETV2
+
+
+def build_seg_model_from_config(config: dict) -> nn.Module:
+    """
+    Rebuilds the exact network described by a saved lesion_seg_config.json, with
+    random encoder weights (the trained state dict is loaded on top afterwards,
+    so no ImageNet download is needed at serving time).
+    """
+    arch = arch_from_config(config)
+    if arch == ARCH_UNET_MOBILENETV2:
+        return build_seg_model(arch, pretrained_encoder=False)
+    kwargs = dict(config.get("arch_kwargs") or {})
+    if config.get("encoder") and "encoder" not in kwargs:
+        kwargs["encoder"] = config["encoder"]
+    return build_seg_model(arch, pretrained_encoder=False, **kwargs)
+
+
+def count_parameters(model: nn.Module) -> int:
+    return sum(p.numel() for p in model.parameters())

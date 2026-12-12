@@ -27,3 +27,8 @@ rank_bm25
 # Optional (Step 2 translation, Step 5 re-ranker / NLI use sentence-transformers above):
 # transformers sentencepiece IndicTransToolkit
 # Step 8 offline export: onnx onnxruntime
+
+# Lesion-segmentation paper tooling (v3): figures (app.segmentation.visualize) and exact
+# Wilcoxon tests in the ablation (app.segmentation.stats falls back to a normal approximation without scipy)
+matplotlib
+scipy

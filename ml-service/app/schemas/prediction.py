@@ -130,6 +130,7 @@ class ModelStatusResponse(BaseModel):
     seg_model_loaded: bool = False
     seg_model_error: str | None = None
     seg_model_version: str | None = None
+    seg_model_architecture: str | None = None
 
 
 class KnowledgeBaseStatusResponse(BaseModel):

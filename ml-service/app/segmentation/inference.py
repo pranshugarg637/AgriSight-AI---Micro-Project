@@ -26,7 +26,7 @@ from torchvision.transforms import functional as TF
 from app.config import get_settings
 from app.inference.gradcam import image_to_bytes
 from app.segmentation.metrics import boundary
-from app.segmentation.model import build_seg_model
+from app.segmentation.model import arch_from_config, build_seg_model_from_config
 from app.training.dataset import IMAGENET_MEAN, IMAGENET_STD
 
 logger = logging.getLogger(__name__)
@@ -169,11 +169,13 @@ class SegmentationService:
         try:
             with open(self.settings.SEG_CONFIG_PATH) as f:
                 self.config = json.load(f)
-            model = build_seg_model(pretrained_encoder=False)
+            # The config says which network was trained (old configs -> original MobileNetV2 U-Net).
+            model = build_seg_model_from_config(self.config)
             model.load_state_dict(torch.load(self.settings.SEG_MODEL_PATH, map_location=self.device))
             model.to(self.device).eval()
             self.model = model
-            logger.info("Segmentation model loaded (version %s).", self.config.get("model_version"))
+            logger.info("Segmentation model loaded (%s, version %s).", arch_from_config(self.config),
+                        self.config.get("model_version"))
         except Exception as e:  # corrupt / incompatible checkpoint -> stay optional
             self.model = None
             self._load_error = f"Segmentation model could not be loaded: {e}"
@@ -191,6 +193,7 @@ class SegmentationService:
             "seg_model_loaded": self.is_ready(),
             "seg_model_error": None if self.is_ready() else self._load_error,
             "seg_model_version": self.config.get("model_version") if self.config else None,
+            "seg_model_architecture": arch_from_config(self.config) if self.config else None,
         }
 
     @torch.no_grad()

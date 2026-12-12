@@ -126,6 +126,21 @@ class Settings:
     SEG_LEARNING_RATE: float = _get_float("SEG_LEARNING_RATE", 1e-3)
     SEG_EARLY_STOPPING_PATIENCE: int = _get_int("SEG_EARLY_STOPPING_PATIENCE", 4)
     SEG_MODEL_VERSION: str = os.getenv("SEG_MODEL_VERSION", "1.0.0")
+    # Architecture: "unet_mobilenetv2" (original) or "attn_resunet" (attention ResNet U-Net)
+    SEG_ARCH: str = os.getenv("SEG_ARCH", "unet_mobilenetv2")
+    SEG_ENCODER: str = os.getenv("SEG_ENCODER", "resnet34")  # attn_resunet only
+    # Own split for segmentation: 80 / 10 / 10 (train / val / test). The classifier keeps VAL_SPLIT/TEST_SPLIT.
+    SEG_VAL_SPLIT: float = _get_float("SEG_VAL_SPLIT", 0.10)
+    SEG_TEST_SPLIT: float = _get_float("SEG_TEST_SPLIT", 0.10)
+    # Overfitting control
+    SEG_WEIGHT_DECAY: float = _get_float("SEG_WEIGHT_DECAY", 1e-4)    # AdamW decoupled weight decay (L2-style)
+    SEG_L1_LAMBDA: float = _get_float("SEG_L1_LAMBDA", 0.0)           # explicit L1 penalty on conv weights; 0 = off
+    SEG_GRAD_CLIP: float = _get_float("SEG_GRAD_CLIP", 1.0)           # max grad norm; 0 = off
+    SEG_DECODER_DROPOUT: float = _get_float("SEG_DECODER_DROPOUT", 0.2)  # attn_resunet only
+    SEG_HEAD_DROPOUT: float = _get_float("SEG_HEAD_DROPOUT", 0.1)        # attn_resunet only
+    SEG_ASPP_DROPOUT: float = _get_float("SEG_ASPP_DROPOUT", 0.3)        # attn_resunet only
+    SEG_ASPP_RATES: str = os.getenv("SEG_ASPP_RATES", "6,12,18")         # attn_resunet only
+    SEG_LOSS: str = os.getenv("SEG_LOSS", "bce_dice")                    # or "bce_focal_tversky"
     # Severity bands (percent of estimated leaf area that is lesion)
     SEG_SEVERITY_MILD_MAX: float = _get_float("SEG_SEVERITY_MILD_MAX", 10.0)
     SEG_SEVERITY_MODERATE_MAX: float = _get_float("SEG_SEVERITY_MODERATE_MAX", 25.0)
