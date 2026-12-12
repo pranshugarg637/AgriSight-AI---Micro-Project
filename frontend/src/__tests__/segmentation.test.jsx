@@ -133,6 +133,29 @@ describe("SegmentationMetricsCard", () => {
     expect(screen.getByText(/1\.0 = perfect/)).toBeInTheDocument();
   });
 
+  it("labels an old report as the original U-Net and hides the healthy-leaf row", async () => {
+    vi.spyOn(apiClient, "getSegmentationReport").mockResolvedValue({
+      dataset_name: "OldSet",
+      metrics: { n_images: 5, mean_dice: 0.7, micro_dice: 0.7, mean_iou: 0.6, micro_precision: 0.7, micro_recall: 0.7 },
+    });
+    render(<SegmentationMetricsCard />);
+    expect(await screen.findByTestId("seg-architecture")).toHaveTextContent("U-Net (MobileNetV2)");
+    expect(screen.queryByTestId("seg-healthy-check")).not.toBeInTheDocument();
+  });
+
+  it("shows the attention model name and the healthy-leaf false-alarm rate", async () => {
+    vi.spyOn(apiClient, "getSegmentationReport").mockResolvedValue({
+      architecture_variant: "attn_resunet",
+      encoder: "resnet34",
+      dataset_name: "NewSet",
+      metrics: { n_images: 59, mean_dice: 0.8, micro_dice: 0.8, mean_iou: 0.7, micro_precision: 0.8, micro_recall: 0.8 },
+      healthy_leaf_check: { n_healthy_images: 200, fraction_with_any_predicted_lesion: 0.125 },
+    });
+    render(<SegmentationMetricsCard />);
+    expect(await screen.findByTestId("seg-architecture")).toHaveTextContent("Attention ResNet-34 U-Net");
+    expect(screen.getByTestId("seg-healthy-check")).toHaveTextContent("12.5% (n=200)");
+  });
+
   it("shows an error line if the request fails", async () => {
     vi.spyOn(apiClient, "getSegmentationReport").mockRejectedValue(new Error("down"));
     render(<SegmentationMetricsCard />);

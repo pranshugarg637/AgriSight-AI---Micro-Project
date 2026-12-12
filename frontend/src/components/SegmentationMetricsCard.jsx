@@ -3,6 +3,19 @@ import { useTranslation } from "react-i18next";
 import { getSegmentationReport } from "../api/client";
 
 const fmt = (x) => (x == null ? "—" : x.toFixed(3));
+const pct = (x) => (x == null ? "—" : `${(x * 100).toFixed(1)}%`);
+
+const ENCODER_LABELS = { resnet18: "ResNet-18", resnet34: "ResNet-34", resnet50: "ResNet-50" };
+
+/** Human label for the trained network; reports written before v3 have no variant -> original U-Net. */
+function architectureLabel(report) {
+  const variant = report?.architecture_variant ?? "unet_mobilenetv2";
+  if (variant === "attn_resunet") {
+    const enc = ENCODER_LABELS[report?.encoder] ?? report?.encoder ?? "ResNet";
+    return `Attention ${enc} U-Net`;
+  }
+  return "U-Net (MobileNetV2)";
+}
 
 /**
  * Shows the saved lesion-segmentation test report (models/seg_evaluation_report.json)
@@ -24,6 +37,7 @@ export default function SegmentationMetricsCard() {
 
   const { status, report } = state;
   const m = report?.metrics;
+  const healthy = report?.healthy_leaf_check;
 
   return (
     <section className="acct-card" data-testid="segmentation-metrics">
@@ -43,6 +57,10 @@ export default function SegmentationMetricsCard() {
         <>
           <table className="table">
             <tbody>
+              <tr>
+                <td>{t("segmentation.architecture")}</td>
+                <td data-testid="seg-architecture">{architectureLabel(report)}</td>
+              </tr>
               <tr>
                 <td>{t("segmentation.dataset")}</td>
                 <td>{report.dataset_name ?? "—"}</td>
@@ -71,6 +89,14 @@ export default function SegmentationMetricsCard() {
                 <td>{t("segmentation.recall")}</td>
                 <td>{fmt(m.micro_recall)}</td>
               </tr>
+              {healthy && (
+                <tr data-testid="seg-healthy-check">
+                  <td>{t("segmentation.healthyFalseAlarms")}</td>
+                  <td>
+                    {pct(healthy.fraction_with_any_predicted_lesion)} (n={healthy.n_healthy_images})
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
           {m.by_lesion_size && (

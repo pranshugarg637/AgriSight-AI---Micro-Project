@@ -125,6 +125,7 @@
     "notTrained": "Not trained yet",
     "notTrainedHint": "Add a dataset with hand-drawn lesion masks and run: python -m app.segmentation.train",
     "loadFailed": "Could not load the segmentation report.",
+    "architecture": "Model",
     "dataset": "Dataset",
     "testImages": "Test images",
     "meanDice": "Dice (mean per image)",
@@ -132,6 +133,7 @@
     "meanIou": "IoU (mean per image)",
     "precision": "Pixel precision",
     "recall": "Pixel recall",
+    "healthyFalseAlarms": "False alarms on healthy leaves",
     "bySize": "Dice by lesion size",
     "size": {
       "small": "Small (<5% of image)",

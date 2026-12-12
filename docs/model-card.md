@@ -98,12 +98,12 @@ offices, and keeps a dataset disclaimer on every response.
 
 | | |
 |---|---|
-| Architecture | U-Net decoder on a MobileNetV2 encoder (ImageNet-pretrained); 1 output channel (lesion vs. not) |
+| Architecture | Served model: U-Net decoder on a MobileNetV2 encoder (ImageNet-pretrained); 1 output channel (lesion vs. not). Also available: attention ResNet U-Net (`--arch attn_resunet`: ResNet-34 encoder, attention gates, channel attention, ASPP bridge, dropout). Serving loads whichever architecture `lesion_seg_config.json` names. |
 | Input | RGB, `SEG_IMAGE_SIZE` (default 256×256), ImageNet normalisation |
 | Output | Per-pixel lesion probability → mask at threshold `SEG_THRESHOLD` (0.5) |
 | Loss | 0.5 × BCE + 0.5 × soft Dice |
-| Training | Frozen encoder, then full fine-tune at LR/10; early stopping on validation Dice |
-| Status | **Trained** (2026-09-27) on Leaf Disease Kaggle. Test (n = 88): mean Dice 0.782, micro Dice 0.806, mean IoU 0.663, pixel precision 0.844 / recall 0.772. Small test set; healthy-leaf false alarms not measured. See `docs/segmentation.md` §4. |
+| Training | Frozen encoder, then full fine-tune at LR/10; AdamW (weight decay 1e-4 on conv weights), gradient clipping, ReduceLROnPlateau and early stopping on validation Dice; optional L1 penalty and Focal-Tversky loss |
+| Status | MobileNetV2 U-Net: **trained** (2026-09-27) on Leaf Disease Kaggle, old 70/15/15 split. Test (n = 88): mean Dice 0.782, micro Dice 0.806, mean IoU 0.663, pixel precision 0.844 / recall 0.772. Small test set; healthy-leaf false alarms not measured. See `docs/segmentation.md` §4. Attention ResNet U-Net: **implemented, not trained yet** — results PENDING (`docs/segmentation-results.md`). |
 
 **Data:** whatever masked dataset is used (for example PlantSeg or the Kaggle
 leaf-disease segmentation set). Record its name with `--dataset-name`; it is

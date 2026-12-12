@@ -117,10 +117,16 @@ cd ml-service
 python -m app.segmentation.train --dataset-name "PlantSeg (800-image subset)"
 ```
 
-- Phase 1 trains the U-Net decoder with the MobileNetV2 encoder frozen;
-  phase 2 fine-tunes everything at LR/10. Both use early stopping on
-  **validation Dice**.
-- Split: 70/15/15 with seed 42, from `VAL_SPLIT` / `TEST_SPLIT`.
+- Phase 1 trains the U-Net decoder with the encoder frozen; phase 2
+  fine-tunes everything at LR/10. Both use AdamW, ReduceLROnPlateau and
+  early stopping on **validation Dice**.
+- `--arch unet_mobilenetv2` (default, the original model) or
+  `--arch attn_resunet` (the attention ResNet U-Net, see §5).
+- Split: **80/10/10** with seed 42, from `SEG_VAL_SPLIT` / `SEG_TEST_SPLIT`
+  (the classifier keeps its own `VAL_SPLIT` / `TEST_SPLIT`). The split is
+  duplicate-aware and saved to `models/seg_split_manifest.json`; see §5.3.
+  (Models trained before v3, including the result in §4, used 70/15/15
+  without the duplicate grouping.)
 - CPU is fine: defaults are 256 px and batch 8 (about 8 GB RAM). If you run
   out of memory, add `--batch-size 4` or `--image-size 192`.
 - The first run downloads the ImageNet MobileNetV2 weights (about 14 MB).
@@ -132,9 +138,11 @@ It writes:
 | File | Contents |
 |---|---|
 | `models/lesion_seg_model.pt` | trained weights |
-| `models/lesion_seg_config.json` | encoder, image size, threshold, version, dataset name, seed, split sizes |
-| `models/seg_training_metrics.json` | per-epoch train loss, val loss, val Dice, val IoU |
-| `models/seg_evaluation_report.json` | **test-set** Dice/IoU (mean + micro), precision, recall, boundary F1, Dice distribution, Dice by lesion size, worst 5 images |
+| `models/lesion_seg_config.json` | architecture variant + its settings, encoder, parameter count, image size, threshold, version, dataset name, seed, split sizes, all training hyperparameters |
+| `models/seg_training_metrics.json` | per-epoch train loss, L1 term, val loss, val Dice, val IoU, learning rate |
+| `models/seg_evaluation_report.json` | **test-set** Dice/IoU (mean + micro), precision, recall, boundary F1, Dice distribution, Dice by lesion size, worst 5 images, per-image Dice |
+| `models/seg_split_manifest.json` | the exact image names in train / val / test |
+| `models/seg_dataset_audit.json` | exact and near-duplicate images found before splitting |
 
 Re-run only the evaluation, for example with a different threshold:
 
@@ -167,6 +175,139 @@ Caveats: 88 test images is small; the dataset is one source with simple
 backgrounds; there were no empty-mask test images, so false alarms on healthy
 leaves are **not** measured here. The severity % shown to farmers has not
 been checked against expert severity scores.
+
+This result used the old 70/15/15 split without duplicate grouping. The v3
+duplicate audit found 5 near-duplicate image pairs in this dataset, so the
+number above is not directly comparable with anything trained on the new
+80/10/10 split. Retrain the baseline on the new split for comparisons (the
+ablation in §5.4 does this as variant A).
+
+## 5. Attention ResNet U-Net (`--arch attn_resunet`)
+
+An improved design for this add-on: a ResNet encoder, attention gates on the
+skip connections, channel attention at the deepest level and a
+pyramid-pooling bridge. Code: `ml-service/app/segmentation/attention_resunet.py`.
+
+> **Status: implemented and tested, not trained yet.** No Dice number for it
+> exists until you run the commands below. See `docs/segmentation-results.md`.
+
+### 5.1 Architecture
+
+```
+leaf image (256x256)
+  │
+  ├─ stem    conv1+BN+ReLU         stride 2    64 ch ───────────────[A]──┐
+  ├─ layer1  (after max-pool)      stride 4    64 ch ─────────[A]──┐     │
+  ├─ layer2                        stride 8   128 ch ───[A]──┐     │     │
+  ├─ layer3                        stride 16  256 ch ─[A]─┐  │     │     │
+  └─ layer4                        stride 32  512 ch      │  │     │     │
+        │                                                 │  │     │     │
+       [CA] channel attention (avg+max pool → MLP → σ)    │  │     │     │
+        │                                                 │  │     │     │
+     [ASPP] 1x1 + three 3x3 atrous (6,12,18) + image pool │  │     │     │
+        │                                                 ▼  │     │     │
+        └──────────────────────────────────────────────► D4 ─┼─► D3 ┼─► D2 ┼─► D1 → upsample → 1x1 conv → lesion logit
+                                                             ▼     ▼     ▼
+   [A] = attention gate: α = σ(ψ(ReLU(W_x·skip + W_g·gate))), skip × α, gate = decoder level below
+    D  = upsample → concat gated skip → (conv-BN-ReLU)x2 → Dropout2d
+```
+
+Channel counts are for ResNet-34 (`--encoder resnet34`, default). ResNet-18
+and ResNet-50 are also supported. (The design note said "ResNet 32"; there is
+no ImageNet ResNet-32 in torchvision, and ResNet-34 is the standard U-Net
+encoder.) ResNet-34 version: about 28.1 M parameters, compared with 2.6 M for
+the MobileNetV2 U-Net.
+
+Switches (used by the ablation): `--no-attention-gates`,
+`--no-channel-attention`, `--spatial-attention` (adds the CBAM spatial
+branch), `--no-aspp` (plain conv bottleneck), `--aspp-rates 1,2,4`. At
+stride 32 a 256 px image is only 8x8, so large ASPP rates mostly see
+padding; pick the rates by **validation** Dice (ablation variants E vs I).
+
+### 5.2 Overfitting control
+
+| Setting | Default | Flag / `.env` |
+|---|---|---|
+| Dropout2d after each decoder block | 0.2 | `--decoder-dropout` / `SEG_DECODER_DROPOUT` |
+| Dropout2d before the output conv | 0.1 | `--head-dropout` / `SEG_HEAD_DROPOUT` |
+| Dropout in the ASPP projection | 0.3 | `--aspp-dropout` / `SEG_ASPP_DROPOUT` |
+| L2-style decoupled weight decay (AdamW), conv/linear weights only, not BN or bias | 1e-4 | `--weight-decay` / `SEG_WEIGHT_DECAY` |
+| Explicit L1 penalty λ·Σ\|w\| on conv weights, logged separately | 0 (off) | `--l1` / `SEG_L1_LAMBDA` |
+| Gradient-norm clipping | 1.0 | `--grad-clip` / `SEG_GRAD_CLIP` |
+| LR schedule | ReduceLROnPlateau on val Dice (×0.5, patience 2) | |
+| Early stopping | val Dice, patience 4 | `--patience` |
+
+Weight decay, clipping and the scheduler apply to both architectures; the
+dropout settings only exist in `attn_resunet`. Optional loss for small
+lesions: `--loss bce_focal_tversky` (0.5 BCE + 0.5 Focal Tversky, α 0.7,
+β 0.3, γ 0.75).
+
+### 5.3 Split, duplicates and the manifest
+
+Before splitting, every image is checked for exact copies (SHA-256) and
+near-copies: two images count as the same photo if their 32x32 grey
+thumbnails differ by at most 1 grey level on average (`--near-threshold`).
+Duplicate groups always stay in one split. On the Leaf Disease Kaggle set
+this finds 5 near-duplicate pairs (00066/00116, 00080/00306, 00009/00136,
+00011/00331, 00153/00279); the next-closest pair differs by about 19 grey
+levels, so the cut-off is clear. Flipped or rotated copies are not detected.
+
+The split is saved to `models/seg_split_manifest.json`. Every later run
+(attention model, baseline, ablation, `evaluate.py`, `visualize.py`) reuses
+it. A run with different split settings is **refused** unless you pass
+`--overwrite-split`, so models are always compared on the same test images.
+Augmentation is applied to the training split only.
+
+### 5.4 Commands
+
+```bash
+cd ml-service
+# 1) the attention model (writes to the serving paths in models/; the current model and its
+#    reports are first copied to models/seg_backup_<time>/, so the original U-Net is kept)
+python -m app.segmentation.train --arch attn_resunet --encoder resnet34 --dataset-name "Leaf Disease Kaggle" \
+  --epochs 15 --fine-tune-epochs 15 --batch-size 8 --image-size 256
+
+# 2) the ablation: variants A-I x seeds 42,43,44 on the same split (resumable)
+python -m app.segmentation.run_ablation --seeds 42,43,44 --epochs 15 --fine-tune-epochs 15 --dataset-name "Leaf Disease Kaggle"
+
+# 3) false alarms on healthy leaves: only the *___healthy class folders are used
+python -m app.segmentation.evaluate --healthy-dir ../data/plantvillage --max-healthy 1000
+
+# 4) attention-map figures for the paper
+python -m app.segmentation.visualize --n 8 --pick random
+```
+
+Train on a GPU. The first run downloads ImageNet ResNet-34 weights (about
+83 MB). The ablation trains 9 variants × 3 seeds = 27 models.
+
+**Google Colab / Kaggle:**
+
+1. Upload the repo (or `git clone` it) and `data/segmentation/` (images + masks).
+2. Runtime → Change runtime type → GPU.
+3. `pip install -r ml-service/requirements.txt`
+4. `cd ml-service` and run the commands above. Use `--num-workers 2` on Linux.
+5. If the session stops, run the same `run_ablation` command again: finished
+   runs are loaded, not retrained.
+6. Download `models/` (the `ablation/` folder, `seg_ablation_results.*`,
+   `seg_split_manifest.json`, `seg_dataset_audit.json`, `figures/`) back into
+   the project.
+
+`run_ablation` writes `models/seg_ablation_results.{json,csv,md}`: mean ± std
+over seeds for every metric, bootstrap 95% CIs over test images, CPU/GPU
+time per image, parameters and peak GPU memory, plus paired comparisons
+(Wilcoxon signed-rank + bootstrap CI of the mean Dice difference).
+**E vs A is the only confirmatory comparison**; all others are exploratory.
+Choose settings by `val_best_mean_dice`, never by test numbers.
+
+### 5.5 Healthy-leaf check
+
+`evaluate.py --healthy-dir` runs the model on leaves with no lesions (ground
+truth = empty mask) and writes `models/seg_healthy_report.json`: the share
+of healthy leaves with any predicted lesion pixel, the mean predicted lesion
+area, and the severity band the app would have shown. A short summary is
+added to `seg_evaluation_report.json` and appears on the Model Performance
+page. Healthy images are never used for training or for picking the
+threshold.
 
 ## How severity is computed, and its limits
 
